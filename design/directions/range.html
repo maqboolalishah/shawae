@@ -1,0 +1,49 @@
+<!doctype html><body style="margin:0"><canvas id=c width=900 height=900></canvas><script type=module>
+import {T,TAU,makeEnv,mats,hoops,charm,bail,linkGeo} from './jewels.js';
+const M={silver:mats.silver(),gold:mats.gold(),black:new T.MeshStandardMaterial({color:'#4a4350',metalness:1,roughness:.13})},pearl=mats.pearl();
+function param(fn,nu,nv){const p=[],ix=[],v=new T.Vector3();for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){fn(i/nu*TAU,j/nv*TAU,v);p.push(v.x,v.y,v.z);const a=i,b=(i+1)%nu,c=j,d=(j+1)%nv;ix.push(a*nv+c,b*nv+c,b*nv+d,a*nv+c,b*nv+d,a*nv+d);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g;}
+const mesh=(g,m)=>new T.Mesh(g,m);
+const egg=a=>new T.Vector3(1.02*Math.sin(a)*(1-.2*Math.cos(a)),-1.25*Math.cos(a),.12*Math.sin(a*2));
+const circ=a=>new T.Vector3(1.1*Math.sin(a),-1.1*Math.cos(a),0);
+function strand(path,n,make){const P=[];let L=0,q=path(0);const S=1200;const ac=[0];for(let i=1;i<=S;i++){const x=path(i/S*TAU);L+=x.distanceTo(q);ac.push(L);q=x;}const g=new T.Group();let k=0;for(let i=0;i<n;i++){const t=i/n*L;while(ac[k]<t)k++;const a=k/S*TAU,p=path(a),d=path(a+.01).sub(p).normalize();const m=make(i,L/n);const h=new T.Group();h.position.copy(p);h.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);h.add(m);g.add(h);}return g;}
+const links=(path,n,m,{l=1.45,w=.9,t=.16,tw=.78}={})=>{let geo;return strand(path,n,(i,s)=>{geo??=linkGeo(s*l,s*w,s*t);const o=mesh(geo,m);o.rotation.y=i%2?tw:-tw;return o;});};
+const pearls=(path,n)=>{let geo;return strand(path,n,(i,s)=>{geo??=new T.SphereGeometry(s*.5,40,28);return mesh(geo,pearl);});};
+const rope=(path,m,w=.075,turns=46)=>{const f=[];const N=1400;for(let i=0;i<N;i++){const a=i/N*TAU,p=path(a),d=path(a+.004).sub(p).normalize(),n1=new T.Vector3(0,0,1).cross(d).normalize(),n2=d.clone().cross(n1);f.push([p,n1,n2]);}return mesh(param((u,v,o)=>{const [p,a,b]=f[Math.round(u/TAU*N)%N],k=v+u*turns/1,r=w*(1+.36*Math.cos(3*v));o.copy(p).addScaledVector(a,r*Math.cos(k)).addScaledVector(b,r*Math.sin(k));},N,30),m);};
+const G=(...x)=>{const g=new T.Group();g.add(...x);return g;};const at=(o,x,y,z,rx=0,ry=0,rz=0,s=1)=>{const g=G(o);g.position.set(x,y,z);g.rotation.set(rx,ry,rz);g.scale.setScalar(s);return g;};
+const pend=(k,m,y,r,h)=>{const g=charm(k,m,h);g.add(bail(m,y,r));return g;};
+function half(side,m){const pts=[];const H=a=>{const s=Math.sin(a);return [.98*Math.pow(Math.abs(s),2.6)*Math.sign(s),(13*Math.cos(a)-3.9*Math.cos(2*a)-2*Math.cos(3*a)-.8*Math.cos(4*a))/16+.08];};for(let i=0;i<=120;i++){const [x,y]=H(i/120*Math.PI);pts.push([x+.05,y]);}const b=pts.at(-1),t=pts[0];for(let i=1;i<40;i++){const k=i/40;pts.push([.05+.09*Math.sin(k*Math.PI*5),b[1]+(t[1]-b[1])*k]);}
+ const c=[.42,.02],n=220,mm=24,h=.4,p=[0,0,h],ix=[];const E=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],q=pts[i%pts.length];E.push(E[i-1]+Math.hypot(q[0]-a[0],q[1]-a[1]));}const out=[];let k=0;for(let i=0;i<n;i++){const d=i/n*E.at(-1);while(E[k+1]<d)k++;const f=(d-E[k])/(E[k+1]-E[k]||1),a=pts[k],q=pts[(k+1)%pts.length];out.push([a[0]+(q[0]-a[0])*f-c[0],a[1]+(q[1]-a[1])*f-c[1]]);}
+ const ring=(j,s)=>{const r=Math.sin(j/mm*Math.PI/2),z=Math.cos(j/mm*Math.PI/2);out.forEach(o=>p.push(o[0]*r,o[1]*r,s*h*z));};for(let j=1;j<=mm;j++)ring(j,1);for(let j=mm-1;j>=1;j--)ring(j,-1);p.push(0,0,-h);const last=p.length/3-1,R=2*mm-1;for(let i=0;i<n;i++){const j=(i+1)%n;ix.push(0,1+j,1+i);for(let r=0;r<R-1;r++){const a=1+r*n;ix.push(a+i,a+n+j,a+n+i,a+i,a+j,a+n+j);}const a=1+(R-1)*n;ix.push(a+i,a+j,last);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const o=G(mesh(g,m),bail(m,.62,.15));o.children[1].position.x=.02;if(side<0)o.rotation.y=Math.PI;return o;}
+const pairM={'silver-black':[M.silver,M.black],'silver-gold':[M.silver,M.gold],'gold':[M.gold,M.gold],'black':[M.black,M.black]};
+const gems={silver:'#ff5fa8',gold:'#c4002f',black:'#8f6bff'};
+const R={ // [builder(finish), finishes, rotation]
+ 'drip-ring':[f=>hoops.molten(1,M[f]),['silver','gold','black'],[-.5,.55,.1]],
+ 'main-character-ring':[f=>hoops.stone(.8,M[f],mats.gem(gems[f])),['silver','gold','black'],[.35,.5,-.12]],
+ 'halo-ring':[f=>hoops.dome(1,M[f]),['silver','gold','black'],[-.42,.6,.1]],
+ 'rope-ring':[f=>hoops.twist(1,M[f]),['silver','gold'],[-.5,.5,0]],
+ 'boss-signet':[f=>{const s=mesh(new T.SphereGeometry(1,64,48),M[f]);s.scale.set(.62,.2,.52);s.position.y=1.42;return G(hoops.dome(1,M[f]),s);},['silver','gold','black'],[.62,.42,-.08]],
+ 'thorn-ring':[f=>mesh(param((u,v,o)=>{const k=Math.pow(.5+.5*Math.cos(11*u),5),w=.13+.05*k,r=1.05+w*Math.cos(v)+k*.3*Math.max(0,Math.cos(v));o.set(Math.cos(u)*r,Math.sin(u)*r,w*1.25*Math.sin(v)*(1-.45*k*Math.max(0,Math.cos(v))));},440,48),M[f]),['silver','black'],[-.45,.55,0]],
+ 'orbit-ring':[f=>{const t=mesh(new T.TorusGeometry(1.05,.1,32,200,TAU*.86),M[f]);t.rotation.z=Math.PI/2+TAU*.07;const p=mesh(new T.SphereGeometry(.34,48,32),pearl);p.position.y=1.08;return G(t,p);},['silver','gold'],[.2,.55,-.1]],
+ 'triple-ring':[f=>G(...[-1,0,1].map(i=>at(mesh(new T.TorusGeometry(1.05,.085,32,180),M[f]),0,i*.05,i*.2,i*.14,i*.1))),['silver','gold','black'],[-.45,.62,.08]],
+ 'link-up-chain':[f=>links(egg,30,M[f]),['silver','gold','black'],[-.35,.25,.05]],
+ 'soft-launch-pearls':[()=>pearls(egg,46),['pearl'],[-.35,.25,.05]],
+ 'rope-chain':[f=>rope(egg,M[f]),['silver','gold'],[-.35,.25,.05]],
+ 'paperclip-chain':[f=>links(egg,19,M[f],{l:1.24,w:.42,t:.075,tw:.85}),['silver','gold'],[-.35,.25,.05]],
+ 'half-half-chain':[f=>{let a,b;return strand(egg,40,(i,s)=>{if(i<20){a??=new T.SphereGeometry(s*.52,36,24);return mesh(a,pearl);}b??=linkGeo(s*1.45,s*.95,s*.17);const o=mesh(b,M[f]);o.rotation.y=i%2?.78:-.78;return o;});},['silver','gold'],[-.35,.25,.05]],
+ 'heavy-link-bracelet':[f=>links(circ,16,M[f],{l:1.42,w:.98,t:.2,tw:.7}),['silver','gold','black'],[-.75,.3,.1]],
+ 'orbit-pair':[f=>G(at(hoops.dome(.85,pairM[f][0]),-.5,.1,0,.1,.5,.2),at(hoops.dome(.85,pairM[f][1]),.52,-.1,0,.9,-.55,-.3)),['silver-black','silver-gold','gold'],[0,.05,0]],
+ 'drip-pair':[f=>G(at(hoops.molten(.8,pairM[f][0]),-.62,.28,.2,-.3,.55,.2),at(hoops.molten(.8,pairM[f][1]),.6,-.28,-.2,-.6,-.45,1.6)),['silver-black','silver-gold'],[0,0,0]],
+ 'half-yours-pendants':[f=>G(at(half(-1,pairM[f][0]),-.62,.06,0,0,.18,.1),at(half(1,pairM[f][1]),.62,-.06,0,0,-.18,-.1)),['silver-black','silver-gold','gold'],[.04,-.12,0]],
+ 'same-rope-bracelets':[f=>G(at(rope(circ,pairM[f][0],.12,30),-.55,.25,.15,-.7,.35,0,.8),at(rope(circ,pairM[f][1],.12,30),.55,-.25,-.15,-.95,-.3,0,.8)),['silver-black','silver-gold','black'],[0,0,0]],
+ 'big-feelings-pendant':[f=>pend('heart',M[f],.6,.2,.5),['silver','gold','black'],[.05,-.45,.12]],
+ 'north-pendant':[f=>pend('star',M[f],1.1,.17,.4),['silver','gold'],[.05,.45,-.12]],
+ 'tear-pendant':[f=>pend('drop',M[f],1.12,.16,.42),['silver','gold'],[.05,-.4,.1]],
+ 'spark-pendant':[f=>pend('spark',M[f],1.24,.15,.22),['silver','gold','black'],[.05,.42,-.08]],
+ 'crush-pendant':[f=>pend('flower',M[f],1.06,.17,.36),['silver','gold'],[.1,-.4,.1]],
+};
+const r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
+const s=new T.Scene();s.environment=makeEnv(r,{room:'#e6e0e6'});const cam=new T.PerspectiveCamera(28,1,.1,50);cam.position.z=6.2;
+window.jobs=Object.entries(R).flatMap(([id,[,fs]])=>fs.flatMap(f=>[0,1].map(v=>[id,f,v])));
+window.shot=(id,f,v)=>{s.clear();const [b,,rot]=R[id],o=b(f),w=new T.Group();o.rotation.set(rot[0]+v*.35,rot[1]-v*1.05,rot[2]+v*.25);w.add(o);s.add(w);w.updateMatrixWorld(true);const x=new T.Box3().setFromObject(w,true),q=x.getCenter(new T.Vector3()),z=x.getSize(new T.Vector3()),k=2.62/Math.max(z.x,z.y);w.scale.setScalar(k);w.position.copy(q).multiplyScalar(-k);r.render(s,cam);s.traverse(m=>m.geometry?.dispose());return r.domElement.toDataURL('image/webp',.9);};
+</script>

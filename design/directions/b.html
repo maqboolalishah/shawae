@@ -1,0 +1,81 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Shawae · B · Pull</title>
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap"><link rel=icon href="img/big-feelings.webp"><link rel=stylesheet href=common.css>
+<style>
+/* The homepage is a necklace. Grab it, swing it, hang charms on it, buy it. Luminous blue and butter. */
+:root{--blue:#2436ff;--ink:#0a1270;--butter:#fff1a6;--pop:#ff7dbb;--ice:#dfe5ff;--f:"Anybody","Arial Narrow",sans-serif}
+body{background:var(--blue);color:var(--butter);font:420 17px/1.45 var(--f);font-stretch:100%}
+.nav{color:var(--butter)}.nav.dark{color:var(--ink)}.logo{font-weight:800;font-stretch:140%;font-size:22px}
+.hero{position:relative;height:100svh;min-height:620px;overflow:clip}
+h1{position:absolute;inset:auto 1.2vw;top:50%;transform:translateY(-58%);display:flex;justify-content:space-between;font-weight:850;font-size:clamp(130px,27vw,54svh);line-height:.8;text-transform:uppercase;user-select:none}
+h1 span{display:block}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#gl.on{cursor:grabbing}
+.tray{position:absolute;left:50%;bottom:clamp(16px,3vw,34px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--butter);color:var(--ink);border-radius:28px;padding:10px 10px 10px 14px;max-width:calc(100% - 24px)}
+.tray .c{width:68px;height:68px;border-radius:20px;touch-action:none;transition:transform .35s cubic-bezier(.2,1.9,.4,1),background .2s}.tray .c:hover{transform:translateY(-10px) rotate(-7deg);background:#ffe15e}.tray .c img{width:100%;pointer-events:none}
+.sum{display:flex;align-items:center;gap:16px;padding-left:16px;white-space:nowrap}.sum b{font-weight:750;font-stretch:120%;font-variant-numeric:tabular-nums;font-size:20px;min-width:5.6em;text-align:right}
+.buy{min-height:56px;padding:0 24px;border-radius:20px;background:var(--blue);color:#fff;font-weight:650;transition:background .2s,font-stretch .3s}.buy:hover{background:var(--ink);font-stretch:125%}
+.hint{position:absolute;left:clamp(16px,3vw,44px);bottom:clamp(24px,4vw,50px);max-width:190px;font-size:18px}
+.line{background:var(--ice);color:var(--ink);padding:clamp(70px,9vw,140px) 0 130px;overflow:clip}
+.line h2{font-weight:850;font-stretch:150%;font-size:clamp(38px,7.6vw,120px);line-height:.92;letter-spacing:-.02em;padding:0 clamp(16px,3vw,44px);margin-bottom:60px;max-width:12ch}
+.rail{display:flex;gap:clamp(18px,3vw,44px);overflow-x:auto;padding:0 clamp(16px,3vw,44px) 30px;scrollbar-width:none;position:relative}
+.rail::before{content:"";position:absolute;left:0;top:13px;width:3200px;height:5px;border-radius:9px;background:linear-gradient(#fff,#8d95c7 55%,#eef)}
+.item{flex:0 0 clamp(220px,23vw,330px);transform-origin:50% 14px;will-change:transform}.hook{display:block;width:20px;height:58px;margin:0 auto -8px;border:4px solid #98a0d0;border-radius:20px;position:relative}
+.item .p{background:#fff;border-radius:34px;padding:10px}.item .p>div:first-child{background:var(--h);border-radius:26px;aspect-ratio:1}.item img{transition:transform .5s cubic-bezier(.2,1.6,.4,1)}.item:hover img{transform:scale(1.12)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 8px 4px 12px;line-height:1.25}.meta strong{font-weight:680;display:block}.meta button{flex:none;width:48px;height:48px;border-radius:16px;background:var(--butter);transition:background .2s,transform .3s}.meta button:hover{background:var(--pop);transform:rotate(90deg)}
+@media(max-width:800px){.hint{bottom:178px;left:0;right:0;max-width:none;text-align:center;font-size:16px}.nav:not(.dark) .logo{visibility:hidden}h1{top:42%;font-size:34vw;inset-inline:8px}.tray{flex-wrap:wrap;justify-content:center;width:calc(100% - 24px);padding:10px;gap:2px}.tray .c{width:calc((100% - 10px)/6);height:auto;aspect-ratio:1}.sum{width:100%;justify-content:space-between;padding:4px 0 0 8px}.sum b{margin-left:auto}.item{flex-basis:240px}}
+</style>
+<nav class=nav><a class=logo href="#top">Shawae</a><a class=d href="#shop">Shop</a><a class=d href="#top">Build a chain</a><button>Bag<span class=bagpop>0</span></button></nav>
+<main id=top><section class=hero><h1 aria-label=Shawae></h1><canvas id=gl aria-hidden=true></canvas><p class=hint>Go on, pull it. Then hang a charm on it.</p>
+<div class=tray><span class=sr>Add a charm to the chain</span><div class=sum><button class=clear>Clear</button><b aria-live=polite></b><button class=buy>Add chain</button></div></div></section>
+<section class=line id=shop><h2>Straight off the rail</h2><div class=rail tabindex=0 aria-label=Products></div></section></main>
+<script type=module>
+import {T,makeEnv,mats,charm,bail,linkGeo,products} from './jewels.js';import {rs,bag,still,clamp,lerp} from './common.js';
+const $=q=>document.querySelector(q),H=$('h1');H.innerHTML=[...'shawae'].map(c=>`<span aria-hidden=true>${c}</span>`).join('');const L=[...H.children],W=L.map(()=>100);
+const cv=$('#gl'),r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+const s=new T.Scene();s.environment=makeEnv(r,{room:'#cfd6ff',floor:'#1a2290',tint:'#ffd6ea',dark:'#060a3c'});const cam=new T.OrthographicCamera(-1,1,1,-1,-20,20);cam.position.z=8;
+const M={s:mats.silver(),g:mats.gold(),p:mats.pearl(),k:mats.enamel('#ff6fb4'),o:mats.enamel('#ff5a1f'),y:mats.enamel('#ffe04a')};
+const kinds={heart:{n:'Heart',p:900,m:M.k,y:.55},star:{n:'Star',p:850,m:M.s,y:.98},flower:{n:'Flower',p:900,m:M.y,y:.9},drop:{n:'Drop',p:750,m:M.o,y:1},spark:{n:'Spark',p:950,m:M.g,y:1.12},pearl:{n:'Pearl',p:700,m:M.p,y:.78}};
+const mk=k=>{const d=kinds[k],g=k=='pearl'?new T.Group():charm(k,d.m);if(k=='pearl')g.add(new T.Mesh(new T.SphereGeometry(.72,48,32),d.m));g.add(bail(M.s,d.y+.12,.19));g.children.forEach(c=>c.position.y-=d.y+.24);const o=new T.Group();o.add(g);return o;};
+const N=47,pts=[],links=[];let Wd=1,Hh=1,U=1,seg=1;const inst=[];
+for(let i=0;i<N;i++)pts.push({x:0,y:0,px:0,py:0});
+const lg=linkGeo(1.5,.92,.17);for(let i=0;i<N-1;i++){const m=new T.Mesh(lg,M.s);s.add(m);links.push(m);}
+const chs=[];
+function layout(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);Wd=w/h;cam.left=-Wd;cam.right=Wd;cam.top=1;cam.bottom=-1;cam.updateProjectionMatrix();const half=Math.min(Wd*(w<800?.5:.56),1.2),dep=w<800?.95:1.28;seg=2*Math.hypot(half,dep*1.03)/(N-1)*1.02;U=half;
+ for(let i=0;i<N;i++){const t=i/(N-1);pts[i].x=pts[i].px=lerp(-half,half,t);pts[i].y=pts[i].py=1.12-dep*(1-Math.pow(Math.abs(2*t-1),1.7));}}
+function fit(){H.style.fontSize='100px';L.forEach(e=>e.style.fontStretch='100%');const w=L.reduce((a,e)=>a+e.getBoundingClientRect().width,0);H.style.fontSize=Math.min(H.clientWidth/w*96,innerHeight*.62)+'px';}
+layout();fit();document.fonts.load('850 100px Anybody','SHAWAE').then(fit);addEventListener('resize',()=>{layout();fit();});
+const cs=()=>cv.clientWidth<800?.115:.135;
+const order=[23,18,28,13,33,20,26,15,31,10,36];
+function add(k,at){if(at==null)at=order.find(i=>!chs.some(c=>c.i===i));if(at==null)return;const n=pts[at],o=mk(k);s.add(o);chs.push({k,i:at,o,x:n.x+.05,y:n.y-.2,px:n.x+.12,py:n.y-.2,a:0,b:Math.random()*6,pop:0});sum();}
+function sum(){const t=2200+chs.reduce((a,c)=>a+kinds[c.k].p,0);$('.sum b').textContent=rs(t);}
+// tray thumbnails, rendered from the same models
+{const R=new T.WebGLRenderer({alpha:true,antialias:true});R.setSize(180,180);const S=new T.Scene(),C=new T.PerspectiveCamera(28,1,.1,20);C.position.z=6;S.environment=makeEnv(R,{});
+ Object.keys(kinds).reverse().forEach(k=>{const g=mk(k),d=kinds[k];g.children[0].children.forEach(c=>c.position.y+=d.y+.1);g.rotation.set(.1,-.35,.08);S.add(g);R.render(S,C);const b=document.createElement('button');b.className='c';b.setAttribute('aria-label',`Hang a ${d.n.toLowerCase()} charm, ${rs(d.p)}`);b.innerHTML=`<img alt="" src="${R.domElement.toDataURL()}">`;S.remove(g);
+  b.onpointerdown=e=>{ghost={k,o:mk(k),sx:e.clientX,sy:e.clientY,moved:false};b.setPointerCapture(e.pointerId);};b.onpointermove=e=>{if(ghost){if(Math.hypot(e.clientX-ghost.sx,e.clientY-ghost.sy)>8&&!ghost.moved){ghost.moved=true;s.add(ghost.o);}P(e);}};
+  b.onpointerup=e=>{if(ghost?.moved){s.remove(ghost.o);let bi=-1,bd=.32;pts.forEach((p,i)=>{if(i<3||i>N-4)return;const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<bd&&!chs.some(c=>Math.abs(c.i-i)<2)){bd=d;bi=i;}});if(bi>=0)add(k,bi);skip=true;}ghost=null;};b.onpointercancel=()=>{if(ghost?.moved)s.remove(ghost.o);ghost=null;};
+  b.onclick=()=>{if(skip){skip=false;return;}add(k);kick(.03);};$('.tray').prepend(b);});R.dispose();}
+let ghost=null,skip=false,m={x:0,y:0},grab=null,pull=0;
+function P(e){const b=cv.getBoundingClientRect();m.x=((e.clientX-b.left)/b.width*2-1)*Wd;m.y=1-(e.clientY-b.top)/b.height*2;}
+function kick(a){pts.forEach((p,i)=>{p.px-=Math.sin(i*.4)*a*.3;p.py-=a*.4;});}
+cv.onpointerdown=e=>{P(e);let b=1e9;grab=null;pts.forEach((p,i)=>{if(i<2||i>N-3)return;const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<b){b=d;grab={p};}});chs.forEach(c=>{const d=Math.hypot(c.x-m.x,c.y-m.y);if(d<b+.04){b=d;grab={p:c};}});if(b>.4)grab=null;else{cv.setPointerCapture(e.pointerId);cv.classList.add('on');}};
+let lm={x:0,y:0};cv.onpointermove=e=>{lm={...m};P(e);if(!grab){pts.forEach(p=>{const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<.13){p.px-=(m.x-lm.x)*.18;p.py-=(m.y-lm.y)*.18;}});}};cv.onpointerup=cv.onpointercancel=()=>{grab=null;cv.classList.remove('on');};
+$('.clear').onclick=()=>{chs.splice(0).forEach(c=>s.remove(c.o));sum();kick(-.02);};$('.buy').onclick=()=>{bag();kick(.05);};
+add('heart');add('star');add('pearl');add('flower');add('spark');
+let on=true;new IntersectionObserver(e=>on=e[0].isIntersecting).observe(cv);
+const step=()=>{const G=-.00062;for(const p of[...pts.slice(1,-1),...chs]){const vx=(p.x-p.px)*.988,vy=(p.y-p.py)*.988;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+G*(p.k?2.2:1);}
+ for(let k=0;k<26;k++){if(grab){const p=grab.p;p.x=lerp(p.x,m.x,.35);p.y=lerp(p.y,m.y,.35);}
+  for(let i=0;i<N-1;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,f=(d-seg)/d*.5,fa=i==0?0:1,fb=i==N-2?0:1,w=2/(fa+fb);a.x+=dx*f*fa*w;a.y+=dy*f*fa*w;b.x-=dx*f*fb*w;b.y-=dy*f*fb*w;}
+  for(const c of chs){const n=pts[c.i],l=cs()*1.0,dx=c.x-n.x,dy=c.y-n.y,d=Math.hypot(dx,dy)||1e-6,f=(d-l)/d;c.x-=dx*f*.6;c.y-=dy*f*.6;n.x+=dx*f*.4;n.y+=dy*f*.4;}
+  for(let i=0;i<chs.length;i++)for(let j=i+1;j<chs.length;j++){const a=chs[i],b=chs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,q=cs()*1.7;if(d<q){const f=(d-q)/d*.25;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f;}}}};
+let acc=0,lt=0,time=0;for(let i=0;i<240;i++)step();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-lt)/1000,.05);lt=now;if(!on)return;time+=dt;acc+=dt;while(acc>1/90){step();acc-=1/90;}
+ if(!still&&!grab)pts[23].x+=Math.sin(time*1.1)*.00006;
+ for(let i=0;i<N-1;i++){const a=pts[i],b=pts[i+1],o=links[i],an=Math.atan2(b.y-a.y,b.x-a.x);o.position.set((a.x+b.x)/2,(a.y+b.y)/2,0);o.scale.setScalar(seg);o.rotation.order='ZYX';o.rotation.set(0,i%2?.95:-.55,an-Math.PI/2);}
+ chs.forEach(c=>{const n=pts[c.i];c.pop=lerp(c.pop,1,.12);const v=(c.x-c.px)*9;c.a=lerp(c.a,v,.12);c.o.position.set(n.x,n.y,.35);c.o.scale.setScalar(cs()*c.pop*.92);c.o.rotation.order='ZYX';c.o.rotation.z=Math.atan2(c.x-n.x,-(c.y-n.y));c.o.rotation.y=Math.sin(time*.9+c.b)*.32+c.a*2;});
+ if(ghost?.moved){ghost.o.position.set(m.x,m.y+.1,2);ghost.o.scale.setScalar(cs()*1.1);ghost.o.rotation.y=Math.sin(time*5)*.4;}
+ pull=lerp(pull,grab?1:0,.09);const gx=grab?grab.p.x:Math.sin(time*.6)*Wd*.9,am=still?0:lerp(.42,1,pull);let tot=0;const wt=L.map((e,i)=>{const x=((i+.5)/6*2-1)*Wd,f=Math.exp(-Math.pow((x-gx)/(Wd*.3),2));return lerp(100,lerp(66,150,f),am);});const mean=wt.reduce((a,b)=>a+b)/6;for(let i=0;i<6;i++)wt[i]=clamp(wt[i]-mean+98,58,150);L.forEach((e,i)=>{W[i]=lerp(W[i],wt[i],.12);e.style.fontStretch=W[i].toFixed(1)+'%';});
+ r.render(s,cam);}
+requestAnimationFrame(loop);
+const hues=['#ffb3d6','#fff1a6','#b9c3ff','#ffc09f'];$('.rail').innerHTML=products.map((p,i)=>`<article class=item style="--h:${hues[i%4]}"><span class=hook></span><div class=p><div><img src="img/${p.id}.webp" alt="${p.name}" width=900 height=900 draggable=false></div><div class=meta style="all:revert-layer"><div><strong>${p.name}</strong>${rs(p.price)}</div><button aria-label="Add ${p.name} to bag"><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round><path d="M12 5v14M5 12h14"/></svg></button></div></div></article>`).join('');
+document.querySelectorAll('.meta').forEach(e=>e.removeAttribute('style'));document.querySelectorAll('.meta button').forEach(b=>b.onclick=()=>bag());
+const rail=$('.rail'),it=[...document.querySelectorAll('.item')].map(e=>({e,a:0,v:0}));let ly=scrollY,lx=0;(function sw(){const dv=(scrollY-ly)*.04+(rail.scrollLeft-lx)*.05;ly=scrollY;lx=rail.scrollLeft;it.forEach((o,i)=>{o.v+=clamp(dv,-3,3)*(.8+.1*(i%4))*.35-o.a*.035;o.v*=.955;o.a+=o.v;if(!still)o.e.style.transform=`rotate(${clamp(o.a,-16,16).toFixed(2)}deg)`;});$('.nav').classList.toggle('dark',$('.line').getBoundingClientRect().top<40);requestAnimationFrame(sw);})();
+</script></html>

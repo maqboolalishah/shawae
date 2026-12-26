@@ -1,0 +1,59 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Shawae · C · Through the ring</title>
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Boldonse&family=Instrument+Sans:wght@400;500;600&display=swap"><link rel=icon href="img/big-feelings.webp"><link rel=stylesheet href=common.css>
+<style>
+/* Every piece is a loop, so every piece is a doorway. Scroll flies you through one into the next colour. */
+:root{--ink:#2a0a2e;--f:"Boldonse",Impact,sans-serif;--b:"Instrument Sans",system-ui,sans-serif}
+body{background:#c8b2ff;color:var(--ink);font:400 17px/1.5 var(--b)}
+.nav{color:var(--c,var(--ink))}.logo{font:400 17px/1 var(--f)}
+.trip{height:760vh;position:relative}.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--bg)}
+#gl{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+h1{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:400 19.4vw/1.5 var(--f);letter-spacing:-.03em;white-space:nowrap;color:var(--ink);will-change:transform}
+.w{position:absolute;inset:0;padding:clamp(16px,3vw,44px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px;pointer-events:none;visibility:hidden}
+.w h2{font:400 clamp(26px,3.7vw,60px)/1.42 var(--f);max-width:8.5ch;letter-spacing:-.02em}.w .r{text-align:right;max-width:290px}.w p{margin-bottom:16px;font-size:18px;line-height:1.4;text-wrap:pretty}
+.go{pointer-events:auto;min-height:54px;padding:0 26px;border-radius:99px;background:currentColor;font-weight:600;transition:transform .4s cubic-bezier(.2,1.7,.4,1)}.go span{color:var(--bg);transition:none}.go:hover{transform:scale(1.06)}.go:active{transform:scale(.95)}
+.dots{position:absolute;right:clamp(10px,2vw,30px);top:50%;transform:translateY(-50%);display:grid}.dots button{width:44px;height:36px;display:grid;place-items:center}.dots i{width:12px;height:12px;border-radius:50%;border:3px solid var(--c);transition:transform .4s,background .3s}.dots [aria-current=true] i{transform:scale(1.7);background:var(--c)}
+.shelf{background:#ffc1dc;padding:clamp(70px,9vw,140px) clamp(16px,3vw,44px) 130px;position:relative}
+.shelf h2{font:400 clamp(30px,5.6vw,92px)/1.4 var(--f);letter-spacing:-.03em;margin-bottom:50px;max-width:12ch}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:44px clamp(12px,2vw,30px)}.card{min-width:0;text-align:center}
+.port{position:relative;aspect-ratio:1;border-radius:50%;background:var(--h);overflow:hidden;isolation:isolate}.port::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--g);transform:scale(0);transition:transform .7s cubic-bezier(.2,1,.3,1);z-index:-1}.card:hover .port::before{transform:scale(1.02)}.port img{width:78%;margin:11%;transition:transform .7s cubic-bezier(.2,1.4,.3,1)}.card:hover img{transform:scale(1.22) rotate(14deg)}
+.card h3{font:600 18px/1.3 var(--b);margin-top:16px}.add{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){h1{font-size:22vw;top:76px;line-height:1.1}.w{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:6px;padding-bottom:22px}.w h2{max-width:none;font-size:25px}.w .r{text-align:left;max-width:none}.w p{font-size:16px;margin-bottom:12px}.go{width:100%}.dots{display:none}}
+</style>
+<nav class=nav><a class=logo href="#top">Shawae</a><a class=d href="#shelf">Shop</a><a class=d href="#shelf">New in</a><button>Bag<span class=bagpop>0</span></button></nav>
+<main id=top><section class=trip><div class=stage><h1>Shawae</h1><canvas id=gl aria-hidden=true></canvas><div id=ws></div><div class=dots aria-label="Pieces"></div></div></section>
+<section class=shelf id=shelf><h2>You made it out. Take something.</h2><div class=grid></div></section></main>
+<script type=module>
+import {T,makeEnv,mats,hoops,products} from './jewels.js';import {rs,bag,still,clamp,lerp,ss} from './common.js';const $=q=>document.querySelector(q);
+const S=mats.silver(),G=mats.gold(),PL=mats.pearl(),D=6.5;
+const W=[{bg:'#c8b2ff',c:'#2a0a2e',n:'Drip ring',p:2900,t:'Go through it. There are four more on the other side.',m:()=>hoops.molten(1,S)},
+{bg:'#ff5b1f',c:'#2b0700',n:'Soft Launch pearls',p:3900,t:'Not your grandmother’s. Ask to borrow hers anyway.',m:()=>hoops.pearls(1,PL)},
+{bg:'#2438ff',c:'#ffffff',n:'Twist hoops',p:2600,t:'Seven turns of gold tone. Goes with a hoodie.',m:()=>hoops.twist(1,G)},
+{bg:'#ffe36b',c:'#3a1d00',n:'Link Up bracelet',p:3600,t:'Heavy enough that you know it is there.',m:()=>hoops.chain(1,S,18)},
+{bg:'#a30021',c:'#ffd3e4',n:'Halo ring',p:3200,t:'One smooth swell of silver. Any finger, anybody.',m:()=>hoops.dome(1,S)}];
+const end='#ffc1dc',cols=[...W.map(w=>w.bg),end];
+const cv=$('#gl'),r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.toneMapping=T.NoToneMapping;r.setPixelRatio(Math.min(devicePixelRatio,2));
+const s=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.02,60);s.environment=makeEnv(r,{room:'#cfc6da',floor:'#40304a',tint:'#ffc6de'});s.environmentIntensity=1.12;
+const R=W.map((w,i)=>{const g=new T.Group(),m=w.m(),d=new T.Mesh(new T.CircleGeometry(i==3?1.13:i==1?1.14:1.07,128),new T.MeshBasicMaterial({color:cols[i+1],depthWrite:false,side:T.DoubleSide}));d.renderOrder=i*2;m.traverse(o=>o.renderOrder=i*2+1);const sp=new T.Group();sp.add(m);g.add(d,sp);g.position.z=-i*D;s.add(g);return {g,sp,d};});
+// each disc paints over nothing nearer, then the next piece paints on top of it
+R.forEach((o,i)=>{o.d.renderOrder=2*i+1;o.sp.traverse(x=>x.renderOrder=2*i);});
+$('#ws').innerHTML=W.map((w,i)=>`<div class=w style="color:${w.c};--bg:${w.bg}"><h2>${w.n}</h2><div class=r><p>${w.t}</p><button class=go><span>Add, ${rs(w.p)}</span></button></div></div>`).join('');const ws=[...document.querySelectorAll('.w')];document.querySelectorAll('.go').forEach(b=>b.onclick=()=>bag());
+$('.dots').innerHTML=W.map(w=>`<button aria-label="${w.n}"><i></i></button>`).join('');const dots=[...$('.dots').children];
+let vh,start=4.4,near=3.3;const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?52:40;cam.updateProjectionMatrix();near=w<h?5.5:3.6;start=w<h?6.1:5.1;vh=h;};size();addEventListener('resize',size);
+const trip=$('.trip'),span=()=>trip.offsetHeight-innerHeight;
+// each piece gets a dwell, then a fast rush through
+const zAt=p=>{const x=p*W.length,i=Math.min(W.length-1,Math.floor(x)),f=clamp(x-i),a=-i*D+near,b=i==W.length-1?-i*D-.4:-(i+1)*D+near,a0=i==0?start:a;const slow=.1*f,rush=Math.pow(ss(.38,1,f),1.7);return lerp(a0,b,slow*(1-rush)+rush);};
+const jump=i=>scrollTo({top:trip.offsetTop+(i+.12)/W.length*span(),behavior:still?'auto':'smooth'});dots.forEach((b,i)=>b.onclick=()=>jump(i));
+cv.onclick=()=>{const i=cur;i<W.length-1?jump(i+1):$('#shelf').scrollIntoView({behavior:still?'auto':'smooth'});};
+let p=0,mx=0,my=0,tx=0,ty=0,cur=0,time=0,lt=0,pz=0;addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;});
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-lt)/1000,.05);lt=now;const y=scrollY-trip.offsetTop;if(y>span()+vh)return;if(!still)time+=dt;const q=clamp(y/span());p=still?q:lerp(p,q,1-Math.pow(.0006,dt));mx=lerp(mx,tx,.06);my=lerp(my,ty,.06);
+ const z=zAt(p);cam.position.set(0,0,z);const v=Math.abs(z-pz)/Math.max(dt,.001);pz=z;
+ let inside=0;R.forEach((o,i)=>{const d=z+i*D;if(d<=0.02)inside=i+1;const far=ss(.4,3,d);o.g.visible=d>-1.2;o.d.visible=d>.02;const id=ss(9,3,d);
+  o.g.rotation.set((.26*Math.sin(time*.6+i)+my*.35)*far*id,(.38*Math.sin(time*.45+i*2)+mx*.5)*far*id,0);o.sp.rotation.z=time*.16*(i%2?-1:1)+d*.35;o.g.position.y=(cam.aspect<1?.3:0)*far;});
+ const bg=cols[inside],c=W[Math.min(inside,4)].c;$('.stage').style.setProperty('--bg',bg);const col=inside>=5?'#2a0a2e':c;document.documentElement.style.setProperty('--c',col);
+ const x=p*W.length;cur=Math.min(4,Math.floor(x+.02));ws.forEach((e,i)=>{const f=x-i,o=(i==0?1:ss(-.14,.0,f))*(1-ss(.42,.6,f));e.style.visibility=o>.01?'visible':'hidden';e.style.opacity=o;e.firstChild.style.transform=`translateX(${-(ss(.4,.75,f))*60}vw)`;e.lastChild.style.transform=`translateX(${ss(.4,.75,f)*60}vw)`;});dots.forEach((b,i)=>b.setAttribute('aria-current',i===cur));
+ const hf=x;$('h1').style.transform=`translateY(${cam.aspect<1?0:-50}%) scale(${1+ss(.3,.8,hf)*1.6})`;$('h1').style.opacity=1-ss(.5,.72,hf);
+ r.render(s,cam);}
+requestAnimationFrame(loop);
+const h=['#ff5b1f','#2438ff','#ffe36b','#a30021'],g2=['#ffe36b','#ff5b1f','#c8b2ff','#2438ff'];$('.grid').innerHTML=products.map((p,i)=>`<article class=card><div class=port style="--h:${h[(i+(i>3))%4]};--g:${g2[(i+(i>3))%4]}"><img src="img/${p.id}.webp" alt="${p.name}" width=900 height=900 loading=lazy></div><h3>${p.name}</h3><span>${rs(p.price)}</span><br><button class=add aria-label="Add ${p.name} to bag">Add to bag</button></article>`).join('');document.querySelectorAll('.add').forEach(b=>b.onclick=()=>bag());
+</script></html>

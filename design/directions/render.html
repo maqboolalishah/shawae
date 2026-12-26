@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0"><canvas id=c width=900 height=900></canvas><script type=module>
+import {T,makeEnv,products} from './jewels.js';
+const r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+const s=new T.Scene();s.environment=makeEnv(r,{});const cam=new T.PerspectiveCamera(28,1,.1,50);cam.position.z=6.2;
+window.shot=i=>{s.clear();const p=products[i],g=p.make(),w=new T.Group();g.rotation.set(...p.rot);w.add(g);s.add(w);const b=new T.Box3().setFromObject(w),c0=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3());w.position.sub(c0);const k=2.35/Math.max(z.x,z.y);w.scale.setScalar(k);w.position.multiplyScalar(k);r.render(s,cam);return [p.id,r.domElement.toDataURL('image/webp',.92)]};window.n=products.length;
+</script>
