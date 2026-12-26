@@ -30,8 +30,8 @@ export function SettingsForm({ settings: s }: { settings: Settings }) {
         <Field label="Days to return" hint="Use 0 for no change-of-mind returns."><input name="returnDays" type="number" min={0} required defaultValue={s.returnDays} className="field" /></Field>
       </div></Card>
       <Card title="Payment"><div className="grid gap-4">
-        <label className="flex min-h-11 items-center gap-3 font-semibold"><input name="codEnabled" type="checkbox" defaultChecked={s.codEnabled} className="size-5 accent-cherry" />Cash on delivery</label>
-        <label className="flex min-h-11 items-center gap-3 font-semibold"><input name="cardTest" type="checkbox" defaultChecked={s.cardTest} className="size-5 accent-cherry" />Card, test only (no money moves; turn this off before launch)</label>
+        <label className="flex min-h-11 items-center gap-3 font-semibold"><input name="codEnabled" type="checkbox" defaultChecked={s.codEnabled} className="size-5 accent-ink" />Cash on delivery</label>
+        <label className="flex min-h-11 items-center gap-3 font-semibold"><input name="cardTest" type="checkbox" defaultChecked={s.cardTest} className="size-5 accent-ink" />Card, test only (no money moves; turn this off before launch)</label>
         <Field label="Bank transfer details" hint="Bank transfer appears at checkout once this is filled in. Customers see it after they order."><textarea name="bankDetails" rows={4} defaultValue={s.bankDetails} maxLength={600} placeholder={"Bank name\nAccount title\nAccount number or IBAN"} className="field h-auto py-3" /></Field>
       </div></Card>
       <Card title="Contact"><div className="grid gap-4 md:grid-cols-2">
@@ -40,7 +40,7 @@ export function SettingsForm({ settings: s }: { settings: Settings }) {
         <Field label="Instagram username"><input name="instagram" defaultValue={s.instagram} className="field" /></Field>
         <Field label="TikTok username"><input name="tiktok" defaultValue={s.tiktok} className="field" /></Field>
       </div></Card>
-      <div className="sticky bottom-4 flex flex-wrap items-center gap-3"><button disabled={busy} className="btn bg-cherry text-white shadow-lg">{busy ? "Saving" : "Save settings"}</button><Message state={msg} /></div>
+      <div className="sticky bottom-4 flex flex-wrap items-center gap-3"><button disabled={busy} className="btn foil shadow-lg">{busy ? "Saving" : "Save settings"}</button><Message state={msg} /></div>
     </form>
   );
 }

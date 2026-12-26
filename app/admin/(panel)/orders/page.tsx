@@ -16,7 +16,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
     <>
       <h1 className="display mb-6 text-5xl md:text-6xl">Orders</h1>
       <nav aria-label="Order status" className="mb-5 flex gap-2 overflow-x-auto">
-        {[undefined, ...ORDER_STATUSES].map((s) => <Link key={s ?? "all"} href={s ? `/admin/orders?status=${s}` : "/admin/orders"} aria-current={s === status ? "true" : undefined} className={`flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold capitalize ${s === status ? "bg-cherry text-white" : "bg-white hover:bg-petal"}`}>{s ?? "All"} <span className="font-normal">{s ? all.filter((o) => o.status === s).length : all.length}</span></Link>)}
+        {[undefined, ...ORDER_STATUSES].map((s) => <Link key={s ?? "all"} href={s ? `/admin/orders?status=${s}` : "/admin/orders"} aria-current={s === status ? "true" : undefined} className={`flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold capitalize ${s === status ? "bg-ink text-white" : "bg-white hover:bg-mist"}`}>{s ?? "All"} <span className="font-normal">{s ? all.filter((o) => o.status === s).length : all.length}</span></Link>)}
       </nav>
       <Card>{list.length ? <OrderList orders={list} /> : <p>{status ? `No ${status} orders.` : "No orders yet."}</p>}</Card>
     </>

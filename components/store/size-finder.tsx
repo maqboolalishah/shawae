@@ -16,24 +16,24 @@ export function SizeFinder() {
   const [step, setStep] = useState<1 | 2>(1);
   const [i, setI] = useState(2);
   const [size, mm] = RING_MM[i];
-  const slider = "melt touch-none";
+  const slider = "slider touch-none";
   return (
-    <div className="overflow-hidden rounded-[2rem] bg-cherry p-5 text-petal md:p-10">
+    <div className="overflow-hidden rounded-2xl bg-ink p-5 text-mist md:p-10">
       {step === 1 ? (
         <>
           <h2 className="display text-4xl md:text-5xl">First, lay a bank card on the screen</h2>
-          <p className="mt-3 max-w-xl text-lg text-milk">Any card works, face down is fine.<span className="md:hidden"> Stand it upright.</span> Slide until the pink shape is exactly as wide as the card.</p>
-          <div aria-hidden="true" className="-mx-5 my-8 grid min-h-72 place-items-center overflow-hidden"><div className="hidden rounded-2xl bg-pop md:block" style={{ width: LONG * scale, height: SHORT * scale }} />{/* Phones are narrower than a card is long, so there it stands up. */}<div className="h-80 rounded-t-2xl bg-pop md:hidden" style={{ width: SHORT * scale }} /></div>
+          <p className="mt-3 max-w-xl text-lg text-paper">Any card works, face down is fine.<span className="md:hidden"> Stand it upright.</span> Slide until the white shape is exactly as wide as the card.</p>
+          <div aria-hidden="true" className="-mx-5 my-8 grid min-h-72 place-items-center overflow-hidden"><div className="hidden rounded-2xl bg-paper md:block" style={{ width: LONG * scale, height: SHORT * scale }} />{/* Phones are narrower than a card is long, so there it stands up. */}<div className="h-80 rounded-t-2xl bg-paper md:hidden" style={{ width: SHORT * scale }} /></div>
           <input type="range" min={2.6} max={7} step={0.01} value={scale} aria-label="Card width" onChange={(e) => setScale(Number(e.target.value))} className={slider} style={{ "--at": `${((scale - 2.6) / 4.4) * 100}%` } as React.CSSProperties} />
-          <button className="btn mt-5 bg-petal text-wine" onClick={() => { try { localStorage.setItem(KEY, String(scale)); } catch {} setStep(2); }}>It matches</button>
+          <button className="btn mt-5 foil" onClick={() => { try { localStorage.setItem(KEY, String(scale)); } catch {} setStep(2); }}>It matches</button>
         </>
       ) : (
         <>
           <h2 className="display text-4xl md:text-5xl">Now lay a ring that fits you on the circle</h2>
-          <p className="mt-3 max-w-xl text-lg text-milk">Slide until the pink circle just fills the inside of your ring.</p>
+          <p className="mt-3 max-w-xl text-lg text-paper">Slide until the white circle just fills the inside of your ring.</p>
           <div className="my-8 grid min-h-72 place-items-center gap-8 md:grid-cols-2">
-            <div aria-hidden="true" className="rounded-full bg-pop transition-[width,height] duration-300 ease-bounce" style={{ width: mm * scale, height: mm * scale }} />
-            <p aria-live="polite" className="text-center"><span className="display block text-9xl">{size}</span><span className="text-milk">Your size, {mm} mm across the inside</span></p>
+            <div aria-hidden="true" className="rounded-full bg-paper transition-[width,height] duration-300 ease-out" style={{ width: mm * scale, height: mm * scale }} />
+            <p aria-live="polite" className="text-center"><span className="display block text-9xl">{size}</span><span className="text-paper">Your size, {mm} mm across the inside</span></p>
           </div>
           <input type="range" min={0} max={RING_MM.length - 1} step={1} value={i} aria-label="Ring size" aria-valuetext={`Size ${size}`} onChange={(e) => setI(Number(e.target.value))} className={slider} style={{ "--at": `${(i / (RING_MM.length - 1)) * 100}%` } as React.CSSProperties} />
           <button className="mt-4 min-h-11 underline underline-offset-4" onClick={() => setStep(1)}>Match the card again</button>

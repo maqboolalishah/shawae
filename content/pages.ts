@@ -8,16 +8,23 @@ export interface Page { title: string; intro: string; sections: [heading: string
 export const ways = (s: Settings) => [s.codEnabled && "cash on delivery", s.bankDetails && "bank transfer"].filter(Boolean).join(" or ") || "the options shown at checkout";
 const fee = (s: Settings) => `Delivery is ${rs(s.shippingFee)}${s.freeShippingOver ? `, and free on orders over ${rs(s.freeShippingOver)}` : ""}.`;
 
+// The meaning of the name and the idea behind the brand come from the owner.
+export const about = {
+  title: ["Dressed.", "Almost."],
+  lead: "The outfit is on. The hair is done. One thing is still missing, and it's the thing people remember.",
+  same: { title: "Same outfit. One more thing.", body: "Slide the gold line across. The top doesn't change, and neither does the person wearing it. Only the last piece does.", link: "Shop this necklace" },
+  story: [
+    ["First, the clothes.", "Ironed, chosen, changed twice. You know the feeling."],
+    ["Then the mirror.", "It all looks good. It just doesn't look finished."],
+    ["Then the clasp closes.", "A chain at the collar. A ring you'll turn all evening without noticing."],
+    ["Now you're dressed.", "That last second is why Shawae exists. A complete outfit isn't complete without jewellery, so we put everything we have into the piece that completes it, whoever is wearing it."],
+  ],
+  word: { title: "Pearls, or jewellery", body: "That's what shawae means in Khowar, the language of Chitral, in the mountains of northern Pakistan. The whole shop in one word, so we made it our name." },
+  made: { title: "Made in Pakistan", body: "The name comes from here, and so does the jewellery." },
+  gift: { title: "Some clasps need another pair of hands.", body: "The best pieces are often fastened by somebody who loves you. If you're that somebody, start here: a matching pair, or a small thing they'd never buy for themselves." },
+};
+
 export const pages = {
-  about: (): Page => ({
-    title: "Poured for anybody",
-    intro: "Shawae makes jewellery that doesn't ask who you are before it lets you wear it.",
-    sections: [
-      ["One range", "There's no his side and no hers side. Every design comes in every size we make, so you can both want the same ring."],
-      ["Metal with a mood", "We like shapes that look like they're still moving: drips, swells, knots and links with some weight to them."],
-      ["Made to be shared", "Couples sets come as two pieces, sized and engraved separately. Best friends, siblings and situationships all count."],
-    ],
-  }),
   faq: (s: Settings): Page => ({
     title: "Ask away",
     intro: "The things people ask before they buy.",

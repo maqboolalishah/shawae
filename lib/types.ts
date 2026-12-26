@@ -1,8 +1,8 @@
 export const CATEGORIES = [
-  { id: "ring", name: "Rings", one: "ring", line: "Metal that never quite finished melting.", sizeName: "Ring size" },
-  { id: "chain", name: "Chains", one: "chain", line: "Heavy enough that you know it's there.", sizeName: "Length" },
+  { id: "ring", name: "Rings", one: "ring", line: "Small thing. First thing noticed.", sizeName: "Ring size" },
+  { id: "chain", name: "Chains and bracelets", one: "chain", line: "For the neck, the wrist, or both.", sizeName: "Length" },
   { id: "couple", name: "Couples sets", one: "set", line: "One for you. One for your person.", sizeName: "Size" },
-  { id: "pendant", name: "Pendants", one: "pendant", line: "For feelings that need some weight.", sizeName: "Length" },
+  { id: "pendant", name: "Pendants", one: "pendant", line: "For feelings that need somewhere to hang.", sizeName: "Length" },
 ] as const;
 export type Category = (typeof CATEGORIES)[number]["id"];
 export const categoryOf = (id: Category) => CATEGORIES.find((c) => c.id === id)!;

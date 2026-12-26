@@ -25,12 +25,12 @@ export function CheckoutForm({ cod, bank, card, deliveryDays }: { cod: boolean; 
   ].filter((x): x is string[] => Boolean(x));
 
   if (done) return <p role="status" className="display text-5xl">Order placed. Opening it now.</p>;
-  if (!lines.length) return <><p className="text-lg">Your bag is empty, so there&apos;s nothing to check out yet.</p><Link href="/shop" className="btn mt-6 bg-cherry text-milk">Go shopping</Link></>;
+  if (!lines.length) return <><p className="text-lg">Your bag is empty, so there&apos;s nothing to check out yet.</p><Link href="/shop" className="btn mt-6 foil">Go shopping</Link></>;
   if (!ordersOpen)
     return (
       <div className="grid items-start gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
         <BagLines />
-        <section aria-label="Order total" className="rounded-[2rem] bg-blush p-6 md:p-9"><Sums /><p className="my-5">{settings.whatsapp ? "We take orders on WhatsApp for now. Yours is already written: add your name and address, then send." : "Online orders aren't open just yet. Your bag is saved on this device, so it'll be here when they are."}</p><WhatsAppOrder lines={chatLines} className="bg-cherry text-milk" /></section>
+        <section aria-label="Order total" className="rounded-2xl bg-fog p-6 md:p-9"><Sums /><p className="my-5">{settings.whatsapp ? "We take orders on WhatsApp for now. Yours is already written: add your name and address, then send." : "Online orders aren't open just yet. Your bag is saved on this device, so it'll be here when they are."}</p><WhatsAppOrder lines={chatLines} className="bg-ink text-paper" /></section>
       </div>
     );
 
@@ -68,15 +68,15 @@ export function CheckoutForm({ cod, bank, card, deliveryDays }: { cod: boolean; 
         <fieldset>
           <legend className="display mb-5 text-5xl">How are you paying?</legend>
           <div className="grid gap-3">
-            {ways.map(([v, t, d], i) => <label key={v} className="flex cursor-pointer items-center gap-4 rounded-3xl bg-blush p-5 transition-all duration-400 ease-melt has-checked:rounded-[2.5rem] has-checked:bg-petal"><input type="radio" name="payment" value={v} defaultChecked={i === 0} className="size-5 accent-cherry" /><span><b className="block">{t}</b>{d}</span></label>)}
+            {ways.map(([v, t, d], i) => <label key={v} className="flex cursor-pointer items-center gap-4 rounded-2xl bg-fog p-5 transition-all duration-400 ease-out has-checked:rounded-2xl has-checked:bg-mist"><input type="radio" name="payment" value={v} defaultChecked={i === 0} className="size-5 accent-ink" /><span><b className="block">{t}</b>{d}</span></label>)}
           </div>
         </fieldset>
       </div>
-      <section aria-label="Your order" className="rounded-[2rem] bg-blush p-5 md:p-9 lg:sticky lg:top-28">
+      <section aria-label="Your order" className="rounded-2xl bg-fog p-5 md:p-9 lg:sticky lg:top-28">
         <BagLines />
-        <div className="mt-5 border-t border-cherry/25 pt-4"><Sums delivery={`Delivery, ${deliveryDays}`} /></div>
-        {error ? <p role="alert" className="mt-4 rounded-2xl bg-cherry p-4 font-semibold text-milk">{error}</p> : null}
-        <button disabled={busy} className="btn mt-5 min-h-16 w-full bg-cherry text-lg text-milk hover:bg-wine">{busy ? "Placing your order" : "Place order"}</button>
+        <div className="mt-5 border-t border-ink/25 pt-4"><Sums delivery={`Delivery, ${deliveryDays}`} /></div>
+        {error ? <p role="alert" className="mt-4 rounded-2xl bg-ink p-4 font-semibold text-paper">{error}</p> : null}
+        <button disabled={busy} className="btn mt-5 min-h-16 w-full foil text-lg">{busy ? "Placing your order" : "Place order"}</button>
         <p className="mt-3 text-[15px]">By ordering you agree to our <Link href="/terms" className="underline underline-offset-2">terms</Link>.</p>
       </section>
     </form>

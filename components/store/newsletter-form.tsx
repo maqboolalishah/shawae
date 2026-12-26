@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { subscribe } from "@/app/actions/store";
 
-export function NewsletterForm({ source = "newsletter", label = "Tell me first", dark = false }: { source?: string; label?: string; dark?: boolean }) {
+export function NewsletterForm({ source = "newsletter", label = "Tell me first"}: { source?: string; label?: string }) {
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, start] = useTransition();
   if (state?.ok) return <p role="status" className="display text-3xl">{state.text}</p>;
@@ -22,7 +22,7 @@ export function NewsletterForm({ source = "newsletter", label = "Tell me first",
     >
       <div className="flex flex-col gap-2 sm:flex-row">
         <input name="email" type="email" autoComplete="email" aria-label="Email address" placeholder="you@email.com" aria-invalid={state ? true : undefined} aria-describedby={state ? `${source}-err` : undefined} className="field h-14 rounded-full px-6" />
-        <button disabled={busy} className={`btn ${dark ? "bg-petal text-cherry" : "bg-cherry text-white"}`}>{busy ? "One sec" : label}</button>
+        <button disabled={busy} className={"btn foil"}>{busy ? "One sec" : label}</button>
       </div>
       {state ? <p id={`${source}-err`} role="alert" className="mt-2 px-6 text-sm font-semibold">{state.text}</p> : null}
     </form>

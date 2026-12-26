@@ -1,13 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CatalogItem } from "@/lib/catalog";
-import { flyToBag } from "@/lib/motion";
 import { describeOptions } from "@/lib/options";
 import { totals } from "@/lib/totals";
 import { NO_OPTIONS, type Options, type Settings } from "@/lib/types";
 import type { ChatLine } from "@/lib/whatsapp";
-import { LEAVE } from "../fx/curtain";
 
 export interface Line { p: string; c: string; o: Options; q: number }
 export const lineKey = (l: Omit<Line, "q">) => [l.p, l.c, l.o.size, l.o.size2, l.o.text, l.o.text2].join("|");
@@ -56,7 +54,7 @@ interface Shop {
   sums: ReturnType<typeof totals>;
   promo: Promo;
   setPromo: (p: Promo) => void;
-  add: (lines: Omit<Line, "q">[], from?: Element | null) => void;
+  add: (lines: Omit<Line, "q">[]) => void;
   setQty: (key: string, q: number) => void;
   clear: () => void;
   wishlist: string[];
@@ -72,11 +70,6 @@ export function ShopProvider({ catalog, settings, ordersOpen, children }: { cata
   const wishlist = useSyncExternalStore(wishes.subscribe, wishes.get, wishes.server);
   const promo = useSyncExternalStore(promos.subscribe, promos.get, promos.server);
   const [panel, setPanel] = useState<Panel>(null);
-  useEffect(() => {
-    const close = () => setPanel(null);
-    window.addEventListener(LEAVE, close);
-    return () => window.removeEventListener(LEAVE, close);
-  }, []);
 
   const value = useMemo<Shop>(() => {
     const finishOf = (l: Pick<Line, "p" | "c">) => catalog.find((x) => x.id === l.p)?.finishes.find((x) => x.id === l.c);
@@ -94,7 +87,7 @@ export function ShopProvider({ catalog, settings, ordersOpen, children }: { cata
       sums: totals(subtotal, { ...settings, promoCode: promo.code, promoPercent: promo.percent }, promo.code),
       chatLines: lines.some((l) => l.most < l.line.q) ? [] : lines.map(({ line, item, finish }) => ({ name: item.name, detail: [finish.name, describeOptions(line.o)].filter(Boolean).join(", "), price: item.price, qty: line.q })),
       count: lines.reduce((n, l) => n + l.line.q, 0),
-      add(more, from = null) {
+      add(more) {
         const next = cart.get().map((l) => ({ ...l }));
         for (const l of more) {
           const has = next.find((x) => lineKey(x) === lineKey(l));
@@ -102,7 +95,7 @@ export function ShopProvider({ catalog, settings, ordersOpen, children }: { cata
           else next.push({ ...l, q: 1 });
         }
         cart.set(next);
-        flyToBag(finishOf(more[0])?.photo ?? "", from).then(() => setPanel("bag"));
+        setPanel("bag");
       },
       setQty: (key, q) => cart.set(q < 1 ? cart.get().filter((l) => lineKey(l) !== key) : cart.get().map((l, _, all) => (lineKey(l) === key ? { ...l, q: Math.max(1, Math.min(q, room(all, l))) } : l))),
       clear: () => { cart.set([]); promos.set({ code: "", percent: 0 }); },

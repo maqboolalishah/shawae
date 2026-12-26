@@ -29,7 +29,7 @@ export function DropForm({ drop, products }: { drop: Drop | null; products: stri
       {drop ? <p className="text-[15px]">{products.length ? `In this drop: ${products.join(", ")}.` : "No products yet, so the shop doesn't show it."}</p> : null}
       <Message state={msg} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button disabled={busy} className="btn h-12 bg-cherry text-white">{busy ? "Saving" : drop ? "Save drop" : "Create drop"}</button>
+        <button disabled={busy} className="btn h-12 foil">{busy ? "Saving" : drop ? "Save drop" : "Create drop"}</button>
         {drop ? <ConfirmButton label="Delete drop" sure={products.length ? "Delete it? Its products become drafts." : "Delete it?"} action={() => deleteDrop(drop.id)} /> : null}
       </div>
     </form>

@@ -9,13 +9,13 @@ export const Field = ({ label, hint, children, className = "" }: { label: string
   <label className={`block ${className}`}><span className="mb-1.5 block text-[15px] font-semibold">{label}</span>{children}{hint ? <span className="mt-1 block text-sm">{hint}</span> : null}</label>
 );
 export function Message({ state }: { state: { ok: boolean; text: string } | null }) {
-  return state ? <p role={state.ok ? "status" : "alert"} className={`rounded-xl px-4 py-3 text-[15px] font-semibold ${state.ok ? "bg-petal" : "bg-[#a3261c] text-white"}`}>{state.text}</p> : null;
+  return state ? <p role={state.ok ? "status" : "alert"} className={`rounded-xl px-4 py-3 text-[15px] font-semibold ${state.ok ? "bg-mist" : "bg-[#a3261c] text-white"}`}>{state.text}</p> : null;
 }
 // Asks once more before doing something that can't be undone.
 export function ConfirmButton({ label, sure, action }: { label: string; sure: string; action: () => Promise<unknown> }) {
   const [ask, setAsk] = useState(false);
   const [busy, start] = useTransition();
-  if (!ask) return <button type="button" onClick={() => setAsk(true)} className="h-11 px-2 text-[15px] font-semibold text-[#a3261c] underline underline-offset-4">{label}</button>;
+  if (!ask) return <button type="button" onClick={() => setAsk(true)} className="h-11 px-2 text-[15px] font-semibold text-accent underline underline-offset-4">{label}</button>;
   return (
     <span className="flex flex-wrap items-center gap-3 text-[15px]">
       {sure}

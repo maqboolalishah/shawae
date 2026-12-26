@@ -9,7 +9,7 @@ export function SortSelect({ value }: { value: string }) {
   return (
     <label className="relative inline-flex items-center">
       <span className="sr-only">Sort pieces</span>
-      <select value={value} onChange={(e) => { const q = new URLSearchParams(params); if (e.target.value) q.set("sort", e.target.value); else q.delete("sort"); router.push(`/shop?${q}`, { scroll: false }); }} className="h-11 cursor-pointer appearance-none rounded-full bg-blush pr-11 pl-5 text-[15px] font-semibold">
+      <select value={value} onChange={(e) => { const q = new URLSearchParams(params); if (e.target.value) q.set("sort", e.target.value); else q.delete("sort"); router.push(`/shop?${q}`, { scroll: false }); }} className="h-11 cursor-pointer appearance-none rounded-full bg-fog pr-11 pl-5 text-[15px] font-semibold">
         <option value="">Newest first</option>
         <option value="low">Price, low to high</option>
         <option value="high">Price, high to low</option>

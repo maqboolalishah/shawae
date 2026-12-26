@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Rise } from "@/components/fx/rise";
+import { Title } from "@/components/ui/title";
 import { ProductCard } from "@/components/store/product-card";
 import { ProductView } from "@/components/store/product-view";
 import { ways } from "@/content/pages";
@@ -45,7 +45,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         pay={`Pay by ${ways(s)}`}
         returns={s.returnDays ? `Send it back within ${s.returnDays} days if it's unworn.` : ""}
       />
-      {more.length ? <section aria-labelledby="more" className="bg-petal py-20 md:py-32"><div className="wrap"><Rise id="more" text="Wear it with" className="mb-10 text-[15vw] md:mb-14 md:text-[9vw]" /><div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-7 lg:grid-cols-4">{more.map((p) => <ProductCard key={p.id} item={p} />)}</div></div></section> : null}
+      {more.length ? <section aria-labelledby="more" className="bg-paper py-20 md:py-32"><div className="wrap"><Title id="more" text="Wear it with" className="mb-10 md:mb-14" /><div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-7 lg:grid-cols-4">{more.map((p) => <ProductCard key={p.id} item={p} />)}</div></div></section> : null}
     </>
   );
 }

@@ -8,8 +8,8 @@ export function LoginForm() {
   return (
     <form action={action} className="grid gap-3">
       <input name="password" type="password" required autoComplete="current-password" aria-label="Password" placeholder="Password" className="field h-14" />
-      {error ? <p role="alert" className="text-[15px] font-semibold text-petal">{error}</p> : null}
-      <button disabled={busy} className="btn bg-petal">{busy ? "Checking" : "Sign in"}</button>
+      {error ? <p role="alert" className="text-[15px] font-semibold text-mist">{error}</p> : null}
+      <button disabled={busy} className="btn foil">{busy ? "Checking" : "Sign in"}</button>
     </form>
   );
 }

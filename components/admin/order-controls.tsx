@@ -17,9 +17,9 @@ export function OrderControls({ id, ...saved }: { id: string; status: OrderStatu
   return (
     <div className="grid gap-4" aria-busy={busy}>
       <div className="grid gap-2">
-        {ORDER_STATUSES.map((s) => <button key={s} disabled={busy} aria-pressed={s === status} onClick={() => s !== status && change({ status: s })} className={`h-12 rounded-xl px-4 text-left font-semibold capitalize transition-colors ${s === status ? "bg-cherry text-white" : "bg-blush hover:bg-petal"}`}>{s}</button>)}
+        {ORDER_STATUSES.map((s) => <button key={s} disabled={busy} aria-pressed={s === status} onClick={() => s !== status && change({ status: s })} className={`h-12 rounded-xl px-4 text-left font-semibold capitalize transition-colors ${s === status ? "bg-ink text-white" : "bg-fog hover:bg-mist"}`}>{s}</button>)}
       </div>
-      <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" checked={paid} disabled={busy} onChange={(e) => change({ paid: e.target.checked })} className="size-5 accent-cherry" />Payment received</label>
+      <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" checked={paid} disabled={busy} onChange={(e) => change({ paid: e.target.checked })} className="size-5 accent-ink" />Payment received</label>
       {error ? <Message state={{ ok: false, text: error }} /> : null}
       <p className="text-sm">Cancelling puts the pieces back in stock.</p>
     </div>

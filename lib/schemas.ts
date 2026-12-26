@@ -25,7 +25,7 @@ export const checkoutSchema = z.object({
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
-const photo = z.string().regex(/^\/(pieces|uploads)\/[\w.-]+$/, "That photo path isn't allowed.");
+const photo = z.string().regex(/^\/(photos|pieces|uploads)\/[\w.-]+$/, "That photo path isn't allowed.");
 export const productSchema = z.object({
   name: need("A name", 80),
   tagline: text(140),

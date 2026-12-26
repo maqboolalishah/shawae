@@ -77,21 +77,21 @@ export function ProductForm({ product: p, drops }: { product: Product | null; dr
           {finishes.map((c, i) => (
             <Card key={c.key} title={c.name || `Finish ${i + 1}`}>
               <div className="grid grid-cols-[auto_1fr] items-end gap-4 md:grid-cols-[auto_1fr_9rem_auto]">
-                <Field label="Shade"><input type="color" value={c.hex} onChange={(e) => edit(c.key, () => ({ hex: e.target.value }))} className="h-13 w-16 cursor-pointer rounded-xl border-[1.5px] border-cherry/45 bg-white p-1" /></Field>
+                <Field label="Shade"><input type="color" value={c.hex} onChange={(e) => edit(c.key, () => ({ hex: e.target.value }))} className="h-13 w-16 cursor-pointer rounded-xl border-[1.5px] border-ink/45 bg-white p-1" /></Field>
                 <Field label="Finish name"><input required value={c.name} onChange={(e) => edit(c.key, () => ({ name: e.target.value }))} maxLength={40} placeholder="Silver" className="field" /></Field>
                 <Field label="In stock"><input type="number" min={0} step={1} value={c.stock} onChange={(e) => edit(c.key, () => ({ stock: e.target.value }))} className="field" /></Field>
-                {finishes.length > 1 ? <button type="button" onClick={() => setFinishes((cs) => cs.filter((x) => x.key !== c.key))} className="h-13 px-2 text-[15px] font-semibold text-[#a3261c] underline underline-offset-4">Remove finish</button> : null}
+                {finishes.length > 1 ? <button type="button" onClick={() => setFinishes((cs) => cs.filter((x) => x.key !== c.key))} className="h-13 px-2 text-[15px] font-semibold text-accent underline underline-offset-4">Remove finish</button> : null}
               </div>
               <ul className="mt-5 flex flex-wrap gap-3" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const files = [...e.dataTransfer.files]; if (files.length) upload(c.key, files); }}>
                 {c.photos.map((src, n) => (
                   <li key={src} className="relative">
-                    <span className="relative block size-32 overflow-hidden rounded-xl bg-blush"><Photo src={src} alt={`${c.name || "Finish"} photo ${n + 1}`} sizes="128px" pad="p-2" /></span>
-                    {n === 0 ? <span className="absolute bottom-1.5 left-1.5 rounded-full bg-petal px-2.5 py-0.5 text-xs font-semibold">Cover</span> : <button type="button" aria-label={`Move photo ${n + 1} earlier`} onClick={() => edit(c.key, (x) => { const ph = [...x.photos]; [ph[n - 1], ph[n]] = [ph[n], ph[n - 1]]; return { photos: ph }; })} className="absolute bottom-1 left-1 grid size-9 place-items-center rounded-full bg-white shadow"><ArrowLeft size={16} /></button>}
+                    <span className="relative block size-32 overflow-hidden rounded-xl bg-fog"><Photo src={src} alt={`${c.name || "Finish"} photo ${n + 1}`} sizes="128px" pad="p-2" /></span>
+                    {n === 0 ? <span className="absolute bottom-1.5 left-1.5 rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold">Cover</span> : <button type="button" aria-label={`Move photo ${n + 1} earlier`} onClick={() => edit(c.key, (x) => { const ph = [...x.photos]; [ph[n - 1], ph[n]] = [ph[n], ph[n - 1]]; return { photos: ph }; })} className="absolute bottom-1 left-1 grid size-9 place-items-center rounded-full bg-white shadow"><ArrowLeft size={16} /></button>}
                     <button type="button" aria-label={`Remove photo ${n + 1}`} onClick={() => edit(c.key, (x) => ({ photos: x.photos.filter((y) => y !== src) }))} className="absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-white shadow"><X size={16} /></button>
                   </li>
                 ))}
                 <li>
-                  <label className="grid size-32 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-cherry/50 p-2 text-center text-sm font-semibold transition-colors focus-within:outline-2 hover:bg-petal">
+                  <label className="grid size-32 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-ink/50 p-2 text-center text-sm font-semibold transition-colors focus-within:outline-2 hover:bg-mist">
                     <span className="flex flex-col items-center gap-1.5"><ImagePlus size={22} />{c.busy ? `Uploading ${c.busy}` : "Add photos"}</span>
                     <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; if (files.length) upload(c.key, files); }} />
                   </label>
@@ -100,13 +100,13 @@ export function ProductForm({ product: p, drops }: { product: Product | null; dr
               {i === 0 ? <p className="mt-3 text-sm">PNG photos with a transparent background look best: the piece floats on the page, like the samples. Ordinary photos fill the frame. Add two photos so the second can pour in on hover.</p> : null}
             </Card>
           ))}
-          <button type="button" onClick={() => setFinishes((c) => [...c, blank()])} className="btn border-[1.5px] border-cherry bg-transparent hover:bg-petal"><Plus size={18} />Add another finish</button>
+          <button type="button" onClick={() => setFinishes((c) => [...c, blank()])} className="btn border-[1.5px] border-ink bg-transparent hover:bg-mist"><Plus size={18} />Add another finish</button>
         </div>
 
         <div className="grid gap-5 xl:sticky xl:top-6">
           <Card>
-            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 font-semibold">Show in the shop<input type="checkbox" role="switch" checked={f.live} onChange={(e) => setF((x) => ({ ...x, live: e.target.checked }))} className="size-6 accent-cherry" /></label>
-            <div className="mt-4 grid gap-3"><Message state={msg} /><button disabled={saving || uploading} className="btn bg-cherry text-white">{uploading ? "Waiting for photos" : saving ? "Saving" : p ? "Save changes" : "Save product"}</button></div>
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 font-semibold">Show in the shop<input type="checkbox" role="switch" checked={f.live} onChange={(e) => setF((x) => ({ ...x, live: e.target.checked }))} className="size-6 accent-ink" /></label>
+            <div className="mt-4 grid gap-3"><Message state={msg} /><button disabled={saving || uploading} className="btn foil">{uploading ? "Waiting for photos" : saving ? "Saving" : p ? "Save changes" : "Save product"}</button></div>
           </Card>
           <Card title="Price">
             <div className="grid grid-cols-2 gap-4">
@@ -120,10 +120,10 @@ export function ProductForm({ product: p, drops }: { product: Product | null; dr
           <Card title="Options">
             <div className="grid gap-4">
               <Field label="Sizes" hint="Separate with commas: 6, 7, 8 or 45 cm, 50 cm. Leave empty if one size fits all."><input value={f.sizes} onChange={set("sizes")} className="field" /></Field>
-              <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" checked={f.pair} onChange={(e) => setF((x) => ({ ...x, pair: e.target.checked }))} className="size-5 accent-cherry" />Sold as a pair, two sizes</label>
-              <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" checked={f.engrave} onChange={(e) => setF((x) => ({ ...x, engrave: e.target.checked }))} className="size-5 accent-cherry" />Can be engraved</label>
+              <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" checked={f.pair} onChange={(e) => setF((x) => ({ ...x, pair: e.target.checked }))} className="size-5 accent-ink" />Sold as a pair, two sizes</label>
+              <label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" checked={f.engrave} onChange={(e) => setF((x) => ({ ...x, engrave: e.target.checked }))} className="size-5 accent-ink" />Can be engraved</label>
               <Field label="Material" hint="Shown on the product page."><input value={f.material} onChange={set("material")} maxLength={120} placeholder="Stainless steel, 18k gold plated" className="field" /></Field>
-              <fieldset><legend className="mb-2 text-[15px] font-semibold">Good for</legend><div className="flex flex-wrap gap-2">{MOODS.map((m) => { const on = f.moods.includes(m.id); return <button key={m.id} type="button" aria-pressed={on} onClick={() => setF((x) => ({ ...x, moods: on ? x.moods.filter((y) => y !== m.id) : [...x.moods, m.id] }))} className={`h-11 rounded-full px-4 text-[15px] font-semibold ${on ? "bg-cherry text-white" : "bg-blush hover:bg-petal"}`}>{m.name}</button>; })}</div></fieldset>
+              <fieldset><legend className="mb-2 text-[15px] font-semibold">Good for</legend><div className="flex flex-wrap gap-2">{MOODS.map((m) => { const on = f.moods.includes(m.id); return <button key={m.id} type="button" aria-pressed={on} onClick={() => setF((x) => ({ ...x, moods: on ? x.moods.filter((y) => y !== m.id) : [...x.moods, m.id] }))} className={`h-11 rounded-full px-4 text-[15px] font-semibold ${on ? "bg-ink text-white" : "bg-fog hover:bg-mist"}`}>{m.name}</button>; })}</div></fieldset>
             </div>
           </Card>
           {p ? <Card><ConfirmButton label="Delete this product" sure={`Delete ${p.name}? This can't be undone.`} action={() => deleteProduct(p.id)} /></Card> : null}

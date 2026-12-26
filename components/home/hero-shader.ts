@@ -1,37 +1,57 @@
-// Ray-marched liquid metal. A and B are the shapes it is between (0 ring, 1 chain, 2 couple, 3 heart), K how far along,
-// W how melted, G how grown on first load, M and S the blob under the pointer, Q its rotation.
+// The hero's metal. Every piece is a closed tube worked out from two angles, so it can thin, pinch and close into a drop.
+// K says which: 0 chain links (and loose drops), 1 rings, 2 the heart. One copy of each piece per instance.
 export const VERTEX = `#version 300 es
-void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`;
+precision highp float;
+layout(location=0) in vec2 g;                                  // the two angles
+layout(location=1) in vec3 iC;layout(location=2) in vec3 iT;layout(location=3) in vec3 iN; // centre, long axis, axis through the hole
+layout(location=4) in vec3 iD;layout(location=5) in vec4 iE;   // sizes; open or pinch, metal (0 gold, 1 silver), molten, rope
+uniform int K;uniform float T,H,Y,F;                            // time, half height, where the word sits, camera distance
+out vec3 P,Nn;out vec2 S;
+vec3 B;
+vec3 tube(float u,float v,out vec3 o){
+ float c=cos(u),s=sin(u),cv=cos(v),sv=sin(v);
+ if(K==0){float run=clamp(c*2.6,-1.,1.);run*=1.5-.5*run*run;
+  vec3 out3=iT*c+B*s;o=out3*cv+iN*sv;
+  float w=1.+iE.z*(.06*sin(2.1*o.x+T*3.+iC.x*9.)+.05*sin(2.4*o.y-T*2.3));
+  return (iT*(iD.y*c+(iD.x-iD.y)*run*.95)+B*iD.y*s)*iE.x+o*iD.z*w;}
+ if(K==1){float q=iE.x,m=iE.z*(1.-.8*q);
+  float r=iD.z*(1.+m*(.34*sin(3.*u+.6+T*.3)+.2*sin(5.*u+2.-T*.36)))*(1.+max(iE.w,0.)*.2*cos(4.*v-22.*u));
+  r*=mix(1.,.5+.5*cos(iD.y*u),q);
+  float R=iD.x*(1.+m*(.035*sin(2.*u+1.+T*.2)+.02*sin(4.*u-T*.27)));
+  vec3 d=iT*c+B*s;float wide=mix(iE.w<0.?-iE.w:1.,1.,q);
+  float cw=wide>1.?sign(cv)*pow(abs(cv),.8):cv;
+  o=d*cv*wide+iN*sv;
+  return d*(R+r*cw)+iN*(r*sv*wide+m*iD.x*.07*sin(3.*u+T*.22));}
+ float t=max(0.,abs(cv)-.06)/.94,x=pow(abs(s),3.)*sign(s),y=(13.*c-5.*cos(2.*u)-2.*cos(3.*u)-cos(4.*u))/16.;
+ vec3 h=vec3(x*t,mix(-.12,y,t),0.);h.z=.47*sv*(1.-.22*smoothstep(.2,1.,-h.y));
+ vec3 ball=vec3(s*t,c*t,sv)*iD.y;vec3 p=mix(ball,h,iE.x);
+ p*=1.+.012*sin(5.*p.x+T*1.1)+.012*sin(6.*p.y-T*.9);
+ o=iT*p.x+B*(p.y+.12*t)+iN*p.z*2.;return (iT*p.x+B*p.y+iN*p.z)*iD.x;}
+void main(){
+ B=cross(iN,iT);vec3 o,e;vec3 p=tube(g.x,g.y,o);
+ vec3 n=cross(tube(g.x+.006,g.y,e)-p,tube(g.x,g.y+.02,e)-p);
+ n=dot(n,n)<1e-18?o:normalize(dot(n,o)<0.?-n:n);if(K==0)n=mix(normalize(o),n,iE.x);Nn=normalize(n);
+ // Inside faces of a link catch less light.
+ S=vec2(iE.y,K==0?mix(1.,.5+.5*smoothstep(-1.,.25,cos(g.y)),iE.x):K==1?.62+.38*smoothstep(-1.,.1,cos(g.y)):1.);
+ P=iC+p;float w=(F-P.z)/F;gl_Position=vec4(P.x,P.y/H+Y*w,-P.z*.25*w,w);
+}`;
 export const FRAGMENT = `#version 300 es
-precision highp float;out vec4 O;uniform vec2 R,M;uniform float T,K,S,W,G;uniform int A,B;uniform mat3 Q;
-float dot2(vec2 v){return dot(v,v);}
-float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
-float heart(vec2 p){p.x=abs(p.x);if(p.y+p.x>1.)return sqrt(dot2(p-vec2(.25,.75)))-.35355;return sqrt(min(dot2(p-vec2(0.,1.)),dot2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);}
-float star(vec2 p,float r,float rf){const vec2 k1=vec2(.809016994375,-.587785252292),k2=vec2(-k1.x,k1.y);p.x=abs(p.x);p-=2.*max(dot(k1,p),0.)*k1;p-=2.*max(dot(k2,p),0.)*k2;p.x=abs(p.x);p.y-=r;vec2 ba=rf*vec2(-k1.y,k1.x)-vec2(0,1);float h=clamp(dot(p,ba)/dot(ba,ba),0.,r);return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y);}
-float puff(float d,float z,float k){return length(vec2(max(d+k,0.),z*.86))-k;}
-float tor(vec3 p,float r,float w){return length(vec2(length(p.xy)-r,p.z))-w;}
-float shp(int i,vec3 p){
- if(i==0){float a=atan(p.y,p.x);float w=.27+.085*sin(3.*a+.6+T*.25)+.05*sin(5.*a+2.-T*.3);return tor(p-vec3(0,0,.08*sin(3.*a)),1.05,w)*.8;}
- if(i==1){p/=.8;float c=.80902,s=.58779;p.xy=mat2(c,-s,s,c)*p.xy;float d=9.;
-  for(int k=-1;k<=1;k++){vec3 q=p-vec3(0.,float(k)*1.,0.);if(k==0)q=q.zyx;q.y=abs(q.y)-min(abs(q.y),.3);d=min(d,length(vec2(length(q.xy)-.37,q.z))-.145);}return d*.72;}
- if(i==3){return puff(heart(p.xy/2.05+vec2(0,.56))*2.05,p.z,.62)-.02;}
- vec3 a=p-vec3(-.52,.18,0),b=p-vec3(.52,-.18,0);b=vec3(b.x,b.z*.86-b.y*.5,b.y*.86+b.z*.5).xzy;return min(tor(a,.8,.17),tor(vec3(b.x,b.y*.35+b.z*.93,b.z*.35-b.y*.93),.8,.17))*.9;}
-float map(vec3 q){q.y+=W*1.15;vec3 p=Q*q;float m=sin(K*3.14159);float d=K>=1.?shp(B,p):mix(shp(A,p),shp(B,p),K);
- d+=m*.13*sin(p.x*3.1+T*2.)*sin(p.y*3.7-T*1.6)*sin(p.z*3.3+T);
- d=mix(d,length(p)-1.,m*.32);
- d=mix(length(p-vec3(0.,1.6*(1.-G),0.))-.16,d,G)+(1.-G)*.1*sin(p.y*4.+T*3.);
- for(int i=0;i<3;i++){float f=float(i);vec3 c=vec3(cos(T*.5+f*2.1)*(1.75+.2*f),sin(T*.7+f*1.9)*1.1,sin(T*.45+f)*.5);d=smin(d,length(q-c)-(.1+.035*f),.42);}
- if(W>.01){float w=W*7.;for(int i=0;i<3;i++){float f=float(i)-1.;vec3 c=q-vec3(f*.62+.05*sin(q.y*2.+T+f),0.,.05);float len=w*(1.-.22*abs(f+.35));c.y+=clamp(-c.y,.2,.2+len);d=smin(d,length(c)-(.1+.1*W+.05*smoothstep(-.6,0.,-q.y-len)),.45*min(1.,W*5.)+.001);}}
- d=smin(d,length(q-vec3(M.x,M.y+W*1.15,.35))-.2*S,.62*S+.001);return d;}
-vec3 nor(vec3 p){vec2 e=vec2(.0016,-.0016);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+precision highp float;in vec3 P,Nn;in vec2 S;out vec4 O;
+uniform sampler2D W;uniform vec2 R;uniform vec3 M;uniform float H,Y,F; // the word as a picture; canvas size; how far the word has melted
+float letter(vec2 uv,float soft){float y=1.-uv.y;y=M.x+(y-M.z-M.x)/M.y;return textureLod(W,vec2(uv.x,y),soft).a;}
 float bx(float x,float a,float b,float s){return smoothstep(a-s,a+s,x)*(1.-smoothstep(b-s,b+s,x));}
-vec3 env(vec3 r){float a=atan(r.x,r.z),y=r.y;vec3 c=mix(vec3(.12,0.,.035),vec3(.95,.55,.7),smoothstep(-.25,.75,y+.12*sin(a*2.+1.)));
- c=mix(c,vec3(.035,0.,.012),bx(y,-.12,.2,.07)*.92);
- c+=vec3(1.5,1.4,1.45)*bx(y,.42,.8,.05)*bx(a,-1.1,.75,.12);c+=vec3(1.35,1.2,1.28)*bx(a,1.05,1.4,.05)*bx(y,-.55,.75,.08);
- c+=vec3(1.3,.35,.68)*bx(a,-2.05,-1.5,.09)*bx(y,-.6,.5,.12);c+=vec3(1.,.28,.5)*bx(y,-.78,-.42,.08)*.75;return c;}
-void main(){vec2 u=(gl_FragCoord.xy*2.-R)/min(R.x,R.y*1.15);u.y-=R.x<R.y?.3:.1;float zf=R.x<R.y?2.35:2.9;vec3 ro=vec3(0,0,6.2),rd=normalize(vec3(u*(R.x<R.y?.92:1.),-zf));
- float t=3.6,h=1.,mn=9.;for(int i=0;i<76;i++){h=map(ro+rd*t);mn=min(mn,h/t);if(h<.0012||t>9.)break;t+=h*.86;}
- float px=1.6/min(R.x,R.y)/zf;if(t>9.||h>.02){float a=1.-smoothstep(0.,px*1.4,mn);O=vec4(vec3(.62,.26,.4)*a,a);return;}
- vec3 p=ro+rd*t,n=nor(p),r=reflect(rd,n);vec3 c=env(r);float s=.06,hh=1.;for(int i=0;i<18;i++){hh=map(p+n*.02+r*s);if(hh<.004||s>2.6)break;s+=max(hh,.02);}
- if(hh<.012){vec3 p2=p+r*s;c=env(reflect(r,nor(p2)))*vec3(.62,.45,.52);}
- float f=pow(1.-max(dot(-rd,n),0.),4.);c=c*vec3(.96,.93,.95)+f*vec3(.75,.42,.55);c=c/(1.+c*.32)*1.16;c=pow(c,vec3(.86));O=vec4(c,1.);}`;
+vec3 env(vec3 r){float a=atan(r.x,r.z),y=r.y;vec3 c=mix(vec3(.05,.056,.062),vec3(.70,.73,.75),smoothstep(-.25,.75,y+.12*sin(a*2.+1.)));
+ c=mix(c,vec3(.012,.014,.017),bx(y,-.12,.2,.07)*.92);
+ c+=vec3(1.48,1.5,1.52)*bx(y,.42,.8,.05)*bx(a,-1.1,.75,.12);c+=vec3(1.26,1.29,1.32)*bx(a,1.05,1.4,.05)*bx(y,-.55,.75,.08);
+ c+=vec3(.62,.67,.71)*bx(a,-2.05,-1.5,.09)*bx(y,-.6,.5,.12);c+=vec3(.50,.36,.78)*bx(y,-.85,-.38,.1);return c;}
+void main(){
+ // Whatever is behind the word is hidden by its letters.
+ float seen=1.-letter(gl_FragCoord.xy/R,0.)*smoothstep(.012,-.012,P.z);if(seen<.01){O=vec4(0);return;}
+ vec3 V=normalize(vec3(0,0,F)-P),n=normalize(Nn);if(dot(n,V)<0.)n=-n;vec3 r=reflect(-V,n);float spread=length(fwidth(r));
+ vec3 c=env(r)*S.y;
+ // And the metal shows the word back.
+ float t=-P.z/r.z;if(t>0.&&t<2.5){vec2 h=P.xy+r.xy*t;c=mix(c,vec3(.96,.93,.88),letter(vec2(h.x,h.y/H+Y)*.5+.5,max(4.5+t*2.,log2(spread*t*1800.+1.)))*.55*(1.-t*.35));}
+ float f=pow(1.-max(dot(V,n),0.),4.);
+ float lit=dot(c,vec3(.3,.5,.2));c=mix(mix(c,vec3(lit),.75)*mix(vec3(.92,.54,.14),vec3(1.12,.86,.46),smoothstep(.75,2.2,lit))+vec3(.06,.028,.004),c*vec3(.95,.96,.99),S.x)+f*mix(vec3(.58,.37,.12),vec3(.55,.56,.64),S.x);
+ c=mix(c,c*vec3(.62,.64,.66),smoothstep(0.,-.45,P.z)); // further away, dimmer
+ c=c/(1.+c*.32)*1.16;c=pow(c,vec3(.86));O=vec4(c*seen,seen);}`;

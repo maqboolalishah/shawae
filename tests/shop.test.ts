@@ -8,6 +8,7 @@ import { seed } from "../lib/data/seed";
 import { createShowcaseSource } from "../lib/data/showcase";
 import type { DataSource } from "../lib/data/source";
 import { saleNote } from "../lib/format";
+import { spell, toMorse } from "../lib/morse";
 import { describeOptions } from "../lib/options";
 import { checkoutSchema, productSchema } from "../lib/schemas";
 import { makeSession, passwordMatches, sessionIsValid } from "../lib/session";
@@ -21,7 +22,7 @@ beforeEach(async () => {
   shop = createLocalSource(dir);
 });
 
-const drip = { productId: "drip-ring", finishId: "silver", size: "7", qty: 1 };
+const drip = { productId: "street-band", finishId: "silver", size: "7", qty: 1 };
 const pair = { productId: "orbit-pair", finishId: "silver-black", size: "7", size2: "10", text: "Ali", text2: "Sana", qty: 1 };
 const order = (items: object[], more = {}) =>
   checkoutSchema.parse({ items, payment: "cod", name: "Test Shopper", phone: "0300 1234567", email: "", address: "1 Test Street", city: "Lahore", notes: "", ...more });
@@ -44,8 +45,8 @@ describe("orders", () => {
   it("uses shop prices, adds delivery, keeps choices and takes stock", async () => {
     const o = await place([{ ...drip, price: 1 }]);
     expect(o).toMatchObject({ number: "SH-1001", subtotal: 2900, discount: 0, shipping: 250, total: 3150, status: "new", paid: false });
-    expect(o.items[0]).toMatchObject({ name: "Drip ring", finish: "Silver tone", options: { size: "7", size2: "", text: "" } });
-    expect(await stock("drip-ring", "silver")).toBe(13);
+    expect(o.items[0]).toMatchObject({ name: "Street band", finish: "Silver tone", options: { size: "7", size2: "", text: "" } });
+    expect(await stock("street-band", "silver")).toBe(13);
   });
   it("keeps both sizes and engravings of a couples set", async () => {
     const o = await place([pair]);
@@ -69,43 +70,43 @@ describe("orders", () => {
     expect(await stock("orbit-pair", "silver-black")).toBe(10);
   });
   it("sells the last piece only once when orders arrive together", async () => {
-    const last = { productId: "crush-pendant", finishId: "gold", size: "45 cm", qty: 1 };
+    const last = { productId: "blue-heart", finishId: "gold", size: "45 cm", qty: 1 };
     const r = await Promise.all([1, 2, 3, 4].map(() => shop.createOrder(order([last]))));
     expect(r.filter((x) => x.ok)).toHaveLength(1);
-    expect(await stock("crush-pendant", "gold")).toBe(0);
+    expect(await stock("blue-heart", "gold")).toBe(0);
   });
   it("adds up different sizes of one finish before checking stock", async () => {
-    const two = (size: string) => ({ productId: "half-yours-pendants", finishId: "gold", size, size2: "50 cm", qty: 2 });
-    expect(await refuse([two("45 cm"), two("40 cm")])).toMatch(/Only 2 left/);
-    expect(await stock("half-yours-pendants", "gold")).toBe(2);
+    const two = (size: string) => ({ productId: "moon-star", finishId: "gold", size, size2: "20 cm", qty: 2 });
+    expect(await refuse([two("18 cm"), two("16 cm")])).toMatch(/Only 2 left/);
+    expect(await stock("moon-star", "gold")).toBe(2);
   });
   it("refuses unopened drops, drafts, sold-out finishes and closed ways to pay", async () => {
-    expect(await refuse([{ ...drip, productId: "rope-ring" }])).toMatch(/hasn't dropped/);
-    expect(await refuse([{ productId: "tear-pendant", finishId: "gold", size: "45 cm", qty: 1 }])).toMatch(/sold out/);
+    expect(await refuse([{ ...drip, productId: "forged-band" }])).toMatch(/hasn't dropped/);
+    expect(await refuse([{ productId: "bar-pendant", finishId: "gold", size: "45 cm", qty: 1 }])).toMatch(/sold out/);
     expect(await refuse([drip], { payment: "bank" })).toMatch(/way to pay/);
-    await shop.adminSaveProduct({ ...(await editable("drip-ring")), status: "draft" }, "drip-ring");
+    await shop.adminSaveProduct({ ...(await editable("street-band")), status: "draft" }, "street-band");
     expect(await refuse([drip])).toMatch(/no longer for sale/);
   });
   it("never marks a test card order as paid", async () => {
     expect(await place([drip], { payment: "card" })).toMatchObject({ payment: "card", paid: false });
   });
   it("returns stock on cancel once, and takes it again on reopen", async () => {
-    const both = { productId: "half-yours-pendants", finishId: "gold", size: "45 cm", size2: "50 cm", qty: 2 };
+    const both = { productId: "moon-star", finishId: "gold", size: "18 cm", size2: "20 cm", qty: 2 };
     const o = await place([both]);
     await shop.adminUpdateOrder(o.id, { status: "cancelled" });
     await shop.adminUpdateOrder(o.id, { status: "cancelled" });
-    expect(await stock("half-yours-pendants", "gold")).toBe(2);
+    expect(await stock("moon-star", "gold")).toBe(2);
     await place([{ ...both, qty: 1 }]);
     expect((await shop.adminUpdateOrder(o.id, { status: "new" })).ok).toBe(false);
-    expect(await stock("half-yours-pendants", "gold")).toBe(1);
+    expect(await stock("moon-star", "gold")).toBe(1);
   });
   it("counts every size when reopening a cancelled order", async () => {
-    const one = (size: string) => ({ productId: "half-yours-pendants", finishId: "gold", size, size2: "50 cm", qty: 1 });
-    const o = await place([one("40 cm"), one("45 cm")]);
+    const one = (size: string) => ({ productId: "moon-star", finishId: "gold", size, size2: "20 cm", qty: 1 });
+    const o = await place([one("16 cm"), one("18 cm")]);
     await shop.adminUpdateOrder(o.id, { status: "cancelled" });
-    await place([one("55 cm")]);
+    await place([one("22 cm")]);
     expect((await shop.adminUpdateOrder(o.id, { status: "new" })).ok).toBe(false);
-    expect(await stock("half-yours-pendants", "gold")).toBe(1);
+    expect(await stock("moon-star", "gold")).toBe(1);
   });
   it("finds an order only with the matching phone, in any format", async () => {
     await place([drip]);
@@ -126,22 +127,22 @@ describe("sample range", () => {
 
 describe("admin", () => {
   it("adds a product with its own link, even when the name repeats", async () => {
-    const r = await shop.adminSaveProduct(await editable("drip-ring"), null);
-    expect(r.ok && (await shop.adminGetProduct(r.id))!.slug).toBe("drip-ring-2");
+    const r = await shop.adminSaveProduct(await editable("street-band"), null);
+    expect(r.ok && (await shop.adminGetProduct(r.id))!.slug).toBe("street-band-2");
   });
   it("keeps a sale made while the edit form was open", async () => {
-    const form = await editable("drip-ring");
+    const form = await editable("street-band");
     form.finishes[0].stock = 20; // was 14, so +6
     await place([drip]);
-    await shop.adminSaveProduct(form, "drip-ring");
-    expect(await stock("drip-ring", "silver")).toBe(19);
+    await shop.adminSaveProduct(form, "street-band");
+    expect(await stock("street-band", "silver")).toBe(19);
   });
   it("hides drop products instead of selling them when the drop is deleted", async () => {
     await shop.adminDeleteDrop("second-pour");
-    expect(await shop.getProductBySlug("rope-ring")).toBeNull();
+    expect(await shop.getProductBySlug("forged-band")).toBeNull();
   });
   it("won't go live without photos, or accept outside photo links", async () => {
-    const form = await editable("drip-ring");
+    const form = await editable("street-band");
     const withPhotos = (photos: string[]) => productSchema.safeParse({ ...form, finishes: [{ ...form.finishes[0], photos }] }).success;
     expect(withPhotos([])).toBe(false);
     expect(withPhotos(["/uploads/../../store.json"])).toBe(false);
@@ -185,7 +186,7 @@ describe("storage", () => {
   });
   it("refuses to save on hosts that can't keep files", async () => {
     const show = createShowcaseSource();
-    expect(await show.listProducts()).toHaveLength(23);
+    expect(await show.listProducts()).toHaveLength(27);
     await expect(show.createOrder(order([drip]))).rejects.toThrow("database");
     await expect(show.subscribe("a@b.co", "x")).rejects.toThrow("database");
   });
@@ -200,5 +201,20 @@ describe("admin session", () => {
     expect(sessionIsValid(t, "secret", 8 * 86_400_000)).toBe(false);
     expect(sessionIsValid(`9${t}`, "secret", 1000)).toBe(false);
     expect(sessionIsValid(undefined, "secret")).toBe(false);
+  });
+});
+
+describe("say it in pearls", () => {
+  it("spells letters, numbers and accents, and drops what Morse can't say", () => {
+    expect(toMorse("Shawae").map((l) => l.code)).toEqual(["...", "....", ".-", ".--", ".-", "."]);
+    expect(toMorse("Zoé 7!").map((l) => l.char)).toEqual(["Z", "O", "E", " ", "7"]);
+    expect(toMorse("A&B").map((l) => l.code)).toEqual([".-", ".-...", "-..."]);
+    expect(toMorse("شواے")).toEqual([]);
+  });
+  it("strings one pearl per dot or dash, with seeds between letters", () => {
+    const beads = spell("ab");
+    expect(beads.filter((b) => b.kind !== "seed").map((b) => b.kind)).toEqual(["dot", "dash", "dash", "dot", "dot", "dot"]);
+    expect(beads.filter((b) => b.kind === "seed")).toHaveLength(3);
+    expect(new Set(beads.map((b) => b.key)).size).toBe(beads.length);
   });
 });

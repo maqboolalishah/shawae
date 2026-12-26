@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight, Minus, Plus, X } from "lucide-react";
-import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { checkPromo } from "@/app/actions/store";
@@ -14,13 +13,11 @@ import { WhatsAppOrder } from "./whatsapp-order";
 export function BagLines() {
   const { lines, setQty } = useShop();
   return (
-    <MotionConfig reducedMotion="user">
       <ul className="flex flex-col">
-        <AnimatePresence initial={false}>
           {lines.map(({ key, line, item, finish, most }) => (
-            <motion.li key={key} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0, x: 80, skewX: -8 }} transition={{ type: "spring", stiffness: 190, damping: 24 }} className="overflow-hidden">
+            <li key={key}>
               <div className="flex gap-4 py-2.5">
-                <Link aria-label={item.name} href={`/product/${item.slug}?finish=${finish.id}`} className="relative block h-28 w-24 shrink-0 overflow-hidden rounded-t-full rounded-b-2xl bg-petal/60"><Photo src={finish.photo} alt="" sizes="96px" pad="p-2" /></Link>
+                <Link aria-label={item.name} href={`/product/${item.slug}?finish=${finish.id}`} className="relative block h-28 w-24 shrink-0 overflow-hidden rounded-xl bg-fog"><Photo src={finish.photo} alt="" sizes="96px" pad="p-2" /></Link>
                 <div className="flex min-w-0 flex-1 flex-col justify-between">
                   <div className="flex justify-between gap-3">
                     <div className="min-w-0"><p className="font-semibold">{item.name}</p><p className="text-[15px] break-words">{[finish.name, describeOptions(line.o)].filter(Boolean).join(", ")}</p></div>
@@ -37,11 +34,9 @@ export function BagLines() {
                   </div>
                 </div>
               </div>
-            </motion.li>
+            </li>
           ))}
-        </AnimatePresence>
       </ul>
-    </MotionConfig>
   );
 }
 
@@ -61,7 +56,7 @@ export function Sums({ delivery = "Delivery" }: { delivery?: string }) {
     <div>
       {promo.code ? null : open ? (
         <div className="mb-4">
-          <div className="flex gap-2"><input autoFocus aria-label="Discount code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply(); } }} className="field uppercase" /><button type="button" disabled={busy || !code.trim()} onClick={apply} className="btn bg-petal px-6">{busy ? "Checking" : "Apply"}</button></div>
+          <div className="flex gap-2"><input autoFocus aria-label="Discount code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply(); } }} className="field uppercase" /><button type="button" disabled={busy || !code.trim()} onClick={apply} className="btn bg-mist px-6">{busy ? "Checking" : "Apply"}</button></div>
           {error ? <p role="alert" className="mt-1.5 text-[15px] font-semibold">{error}</p> : null}
         </div>
       ) : <button type="button" onClick={() => setOpen(true)} className="mb-2 min-h-11 underline underline-offset-4">Add a discount code</button>}
@@ -83,23 +78,23 @@ export function BagPanel() {
     return (
       <div className="flex flex-1 flex-col items-start justify-center gap-6 px-5 pb-20 md:px-8">
         <p className="display text-6xl">Nothing in here but air.</p>
-        <Link href="/shop" onClick={() => setPanel(null)} className="btn bg-cherry text-milk">Fill it up</Link>
+        <Link href="/shop" onClick={() => setPanel(null)} className="btn foil">Fill it up</Link>
       </div>
     );
   return (
     <>
       <div className="flex-1 overflow-y-auto px-5 md:px-8"><BagLines /></div>
-      <div className="bg-blush px-5 pt-4 pb-5 md:px-8 md:pb-7">
+      <div className="bg-fog px-5 pt-4 pb-5 md:px-8 md:pb-7">
         {free ? (
           <div className="mb-3">
             <p className="mb-2 text-[15px]">{left > 0 ? `${rs(left)} more and delivery is free.` : "Delivery is free on this order."}</p>
-            <div className="h-2.5 overflow-hidden rounded-full bg-white"><div className="h-full origin-left rounded-full bg-pop transition-transform duration-700 ease-melt" style={{ transform: `scaleX(${Math.min(1, 1 - left / free)})` }} /></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-white"><div className="h-full origin-left rounded-full bg-gold transition-transform duration-700 ease-out" style={{ transform: `scaleX(${Math.min(1, 1 - left / free)})` }} /></div>
           </div>
         ) : null}
         <Sums />
         <div className="mt-4 grid gap-2.5">
-          {ordersOpen || !chat ? <Link href="/checkout" onClick={() => setPanel(null)} className="btn w-full bg-cherry text-milk hover:bg-wine">Check out <ArrowRight size={18} /></Link> : null}
-          {chat ? <WhatsAppOrder lines={chatLines} className="bg-petal hover:bg-pop" /> : null}
+          {ordersOpen || !chat ? <Link href="/checkout" onClick={() => setPanel(null)} className="btn w-full foil">Check out <ArrowRight size={18} /></Link> : null}
+          {chat ? <WhatsAppOrder lines={chatLines} className="bg-mist hover:bg-steel" /> : null}
         </div>
       </div>
     </>

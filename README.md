@@ -1,6 +1,6 @@
 # Shawae
 
-Unisex jewellery store: rings, chains, pendants and couples sets. Next.js 16, Tailwind 4, Three.js, Motion.
+Unisex jewellery store: rings, chains, pendants and couples sets. Next.js 16, Tailwind 4, Three.js.
 
     npm install
     npm run dev      # http://localhost:4700
@@ -18,6 +18,10 @@ Unisex jewellery store: rings, chains, pendants and couples sets. Next.js 16, Ta
 - **Emails:** none are sent. New orders and sign-ups appear in the admin.
 - **Products, prices, copy and pictures:** samples. The pictures in `public/pieces` are 3D renders.
 
+## Footage
+
+The hero film is "Engagement jewelry" (clip 5218) from [Mixkit](https://mixkit.co/free-stock-video/engagement-jewelry-5218/), listed there under the Stock Video Free License. `design/encode-video.swift` made the small looping versions in `public/video`.
+
 ## Before launch
 
 1. Replace the sample products and photos, and fill in each real material.
@@ -28,7 +32,8 @@ Unisex jewellery store: rings, chains, pendants and couples sets. Next.js 16, Ta
 
 ## Where things are
 
-- `components/home` homepage scenes; `components/fx` page pour, drips, headline and image melts
-- `lib/jewels.ts` 3D metal and shapes; `components/home/hero-shader.ts` the liquid hero
+- `components/home` homepage sections; the liquid hero pauses while phones scroll
+- `lib/jewels.ts` the 3D rings, loaded only when someone reaches for the couples rings; `design/render-*.cjs` redraw their still pictures
+- `app/globals.css` colours: ink, paper, fog, mist, steel, and oxblood for small signals
 - `components/store` cart, product and checkout; `components/admin` admin
 - `docs/design.md` design decisions; `design/` the three first directions

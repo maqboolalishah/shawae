@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
-export function Sheet({ open, onClose, side = "right", title, children, className = "bg-milk text-cherry" }: { open: boolean; onClose: () => void; side?: "right" | "left" | "top"; title: string; children: ReactNode; className?: string }) {
+export function Sheet({ open, onClose, side = "right", title, children, className = "bg-paper text-ink" }: { open: boolean; onClose: () => void; side?: "right" | "left" | "top"; title: string; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;

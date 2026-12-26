@@ -21,8 +21,8 @@ export function TrackForm() {
     }}>
       <label><span className="mb-1.5 block font-semibold">Order number</span><input name="number" required placeholder="SH-1001" className="field" /></label>
       <label><span className="mb-1.5 block font-semibold">Phone</span><input name="phone" type="tel" autoComplete="tel" required placeholder="0300 1234567" className="field" /></label>
-      {error ? <p role="alert" className="font-semibold text-cherry">{error}</p> : null}
-      <button disabled={busy} className="btn bg-cherry text-white">{busy ? "Looking" : "Find my order"}</button>
+      {error ? <p role="alert" className="font-semibold text-ink">{error}</p> : null}
+      <button disabled={busy} className="btn foil">{busy ? "Looking" : "Find my order"}</button>
     </form>
   );
 }

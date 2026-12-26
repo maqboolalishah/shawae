@@ -1,78 +1,105 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cherry: #6d0019;
-  --color-wine: #4a0011;
-  --color-petal: #ffb3d1;
-  --color-blush: #ffe1ec;
-  --color-milk: #fff5f9;
-  --color-pop: #ff5fa8;
+  --color-ink: #17161c;
+  --color-night: #0f0e13;
+  --color-paper: #f6f1e8;
+  --color-fog: #e9e3ef;
+  --color-mist: #d6cae4;
+  --color-steel: #b3a2cc;
+  --color-gold: #c58e2c;
+  --color-glow: #e2b65c; /* light on gold */
+  --color-bronze: #7d550e; /* gold as text on ivory */
+  --color-accent: #4b2673; /* small signals only: sale, bag count, progress */
 
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-display: var(--font-playfair), Didot, serif;
-  --ease-melt: cubic-bezier(0.2, 1, 0.3, 1);
-  --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-stopped { overflow: clip; }
-  body { @apply bg-milk font-sans text-cherry antialiased; overflow-x: clip; }
+  body { @apply bg-paper font-sans text-ink antialiased; overflow-x: clip; }
   button:not(:disabled) { cursor: pointer; }
   :focus-visible { outline: 2.5px solid currentColor; outline-offset: 3px; }
   input[type="search"]::-webkit-search-cancel-button { appearance: none; }
-  ::selection { background: var(--color-pop); color: var(--color-wine); }
+  ::selection { background: var(--color-ink); color: var(--color-paper); }
 }
 
-@utility display { font-family: var(--font-display); font-style: italic; font-weight: 400; letter-spacing: -0.04em; line-height: 0.92; text-wrap: balance; font-optical-sizing: auto; }
+@utility display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.03em; line-height: 1; text-wrap: balance; font-optical-sizing: auto; }
 @utility wrap { margin-inline: auto; width: 100%; max-width: 100rem; padding-inline: 1rem; @variant md { padding-inline: 2.75rem; } }
 @utility btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.375rem; padding-inline: 1.75rem;
-  border-radius: 999px; font-weight: 600; white-space: nowrap; transition: transform 0.4s var(--ease-bounce), background-color 0.25s, color 0.25s;
-  &:hover { transform: scale(1.03); }
-  &:active { transform: scale(0.96); }
-  &:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  border-radius: 999px; font-weight: 600; white-space: nowrap; transition: background-color 0.2s, color 0.2s;
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
+/* Polished gold: light slides across it when you point. Always with ink text. */
+@utility foil {
+  background: linear-gradient(105deg, #b8801f, #d6a546 30%, #c18a29 55%, #e2b65c 78%, #b8801f) 0 0 / 220% 100%; color: var(--color-ink);
+  transition: background-position 0.6s var(--ease-out);
+  &:hover { background-position: 85% 0; }
+}
+@utility link { font-weight: 600; text-decoration: underline 2px var(--color-gold); text-underline-offset: 6px; }
 @utility field {
-  width: 100%; height: 3.25rem; border-radius: 1rem; border: 1.5px solid rgb(109 0 25 / 0.45); background: white; padding-inline: 1rem; font-size: 1rem; color: var(--color-cherry);
-  &:focus { outline: 2.5px solid var(--color-cherry); outline-offset: 1px; border-color: var(--color-cherry); }
-  &::placeholder { color: rgb(109 0 25 / 0.65); }
+  width: 100%; height: 3.25rem; border-radius: 1rem; border: 1.5px solid rgb(23 22 28 / 0.45); background: white; padding-inline: 1rem; font-size: 1rem; color: var(--color-ink);
+  &:focus { outline: 2.5px solid var(--color-ink); outline-offset: 1px; border-color: var(--color-ink); }
+  &::placeholder { color: rgb(23 22 28 / 0.65); }
 }
+
 /* The arch every piece stands in. It turns upside down when you touch it. */
-@utility arch { border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem; transition: border-radius 0.8s var(--ease-melt), background-color 0.4s; }
+@utility arch { border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem; transition: border-radius 0.7s var(--ease-out); }
 .group:hover > .arch, .group:focus-within > .arch { border-radius: 1.5rem 1.5rem 50% 50% / 1.5rem 1.5rem 40% 40%; }
+/* Cards settle into place as they scroll in, one after another. The browser runs it, so it never slows scrolling. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .card { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    :nth-child(even) > .card, .card:nth-child(even) { animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes settle { from { transform: translateY(3.5rem); } }
+
+/* About: the photo that gets its jewellery. The boundary is one number, so it can glide or follow a finger. */
+@property --bare { syntax: "<percentage>"; inherits: true; initial-value: 100%; }
+.arch-still { border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem; }
+.reveal { transition: --bare 1.4s var(--ease-out); }
+.reveal[data-held] { transition: none; }
+.reveal-bare { clip-path: inset(0 calc(100% - var(--bare)) 0 0); }
+.reveal-line { left: var(--bare); }
+/* About: each line of the story lights up as it reaches the middle of the screen. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .lit { animation: lit linear both; animation-timeline: view(); animation-range: cover 18% cover 48%; }
+  }
+}
+@keyframes lit { from { opacity: 0.22; } }
 
 /* Slide-over panels, built on <dialog> so focus, Esc and screen readers just work. */
 body:has(dialog[open]) { overflow: hidden; }
 .sheet {
   --from: translateX(100%);
   position: fixed; inset: 0 0 0 auto; margin: 0; height: 100dvh; max-height: none; width: min(29rem, 100vw); max-width: none;
-  transform: var(--from); transition: transform 0.55s var(--ease-melt), overlay 0.55s allow-discrete, display 0.55s allow-discrete;
+  transform: var(--from); transition: transform 0.35s var(--ease-out), overlay 0.35s allow-discrete, display 0.35s allow-discrete;
 }
 .sheet[open] { transform: none; }
 @starting-style { .sheet[open] { transform: var(--from); } }
 .sheet[data-side="left"] { --from: translateX(-100%); inset: 0 auto 0 0; }
 .sheet[data-side="top"] { --from: translateY(-100%); inset: 0 0 auto 0; width: 100vw; height: auto; max-height: 100dvh; }
-.sheet::backdrop { background: rgb(74 0 17 / 0.6); opacity: 0; transition: opacity 0.45s, overlay 0.45s allow-discrete, display 0.45s allow-discrete; }
+.sheet::backdrop { background: rgb(15 14 19 / 0.55); opacity: 0; transition: opacity 0.3s, overlay 0.3s allow-discrete, display 0.3s allow-discrete; }
 .sheet[open]::backdrop { opacity: 1; }
 @starting-style { .sheet[open]::backdrop { opacity: 0; } }
 
-@keyframes slide { to { transform: translateX(-50%); } }
-.ribbon { animation: slide 38s linear infinite; }
-.ribbon-back { animation-direction: reverse; }
-@keyframes spin-slow { to { transform: rotate(1turn); } }
-.spin-slow { animation: spin-slow 26s linear infinite; }
+/* One picture melts down and away while the next one sets. */
+@keyframes fade-in { from { opacity: 0; transform: scale(0.88); } }
+@keyframes fade-out { to { opacity: 0; transform: translateY(9%) scale(0.94, 1.16); } }
+.fade-in { animation: fade-in 0.55s var(--ease-out); }
+.fade-out { transform-origin: top; animation: fade-out 0.4s ease-in forwards; }
 
-input[type="range"].melt { appearance: none; background: none; height: 3.5rem; width: 100%; cursor: grab; }
-input[type="range"].melt:active { cursor: grabbing; }
-input[type="range"].melt::-webkit-slider-runnable-track { height: 1rem; border-radius: 99px; background: linear-gradient(90deg, var(--color-pop) var(--at), rgb(255 179 209 / 0.28) var(--at)); }
-input[type="range"].melt::-moz-range-track { height: 1rem; border-radius: 99px; background: linear-gradient(90deg, var(--color-pop) var(--at), rgb(255 179 209 / 0.28) var(--at)); }
-input[type="range"].melt::-webkit-slider-thumb { appearance: none; width: 3.5rem; height: 3.5rem; margin-top: -1.25rem; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 12%, #ffc6dd 28%, #c0436f 58%, #4a0011 78%, #ff9cc4 96%); box-shadow: 0 8px 22px rgb(0 0 0 / 0.35); transition: transform 0.3s var(--ease-bounce); }
-input[type="range"].melt:active::-webkit-slider-thumb { transform: scale(1.18, 0.88); }
-input[type="range"].melt::-moz-range-thumb { width: 3.5rem; height: 3.5rem; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 12%, #ffc6dd 28%, #c0436f 58%, #4a0011 78%, #ff9cc4 96%); }
+input[type="range"].slider { appearance: none; background: none; height: 3rem; width: 100%; cursor: grab; }
+input[type="range"].slider::-webkit-slider-runnable-track { height: 0.25rem; border-radius: 99px; background: linear-gradient(90deg, var(--color-paper) var(--at), rgb(255 255 255 / 0.25) var(--at)); }
+input[type="range"].slider::-moz-range-track { height: 0.25rem; border-radius: 99px; background: linear-gradient(90deg, var(--color-paper) var(--at), rgb(255 255 255 / 0.25) var(--at)); }
+input[type="range"].slider::-webkit-slider-thumb { appearance: none; width: 2rem; height: 2rem; margin-top: -0.875rem; border-radius: 50%; background: white; }
+input[type="range"].slider::-moz-range-thumb { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: white; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::backdrop { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-  .ribbon { animation: none !important; }
 }
