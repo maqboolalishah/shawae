@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { LastPiece } from "@/components/about/last-piece";
-import { ProductCard } from "@/components/store/product-card";
+import { ForWhom } from "@/components/about/for-whom";
+import { Mirror } from "@/components/about/mirror";
 import { Flag } from "@/components/ui/flag";
 import { Title } from "@/components/ui/title";
 import { about } from "@/content/pages";
@@ -11,81 +11,67 @@ import { getShop } from "@/lib/store-data";
 
 export const metadata: Metadata = { title: "About", description: "An outfit isn't complete without jewellery. The story behind Shawae, a Khowar word for pearls, or jewellery. Made in Pakistan.", alternates: { canonical: "/about" } };
 
-const text = "max-w-[54ch] text-lg leading-relaxed md:text-xl md:leading-relaxed";
+// The story as single words and small pictures, each knowing how far along it is.
+const bits = about.story.flatMap((s) => (s.startsWith("/") ? [s] : s.split(" ")));
 
 export default async function Page() {
   const { catalog } = await getShop();
-  const worn = catalog.find((p) => p.slug === "triple-layer"); // the necklace in the photo you slide
-  const gifts = catalog.filter((p) => p.moods.includes("gift") && !p.locked && inStock(p)), picks = [...gifts.filter((p) => p.pair).slice(0, 2), ...gifts.filter((p) => !p.pair).slice(0, 2)];
+  const picks = about.people.flatMap(([who, slug, why]) => {
+    const p = catalog.find((x) => x.slug === slug && !x.locked && inStock(x));
+    return p ? [{ who, why, slug, name: p.name, price: p.price, photo: (p.finishes.find((c) => c.stock > 0) ?? p.finishes[0]).photo }] : [];
+  });
   return (
     <article>
-      <header className="relative overflow-hidden bg-night text-paper lg:grid lg:min-h-svh lg:grid-cols-2">
-        <div className="relative h-[78svh] min-h-[32rem] lg:order-2 lg:h-auto">
-          <Image src="/photos/about-hero.webp" alt="A person in a dark embroidered kurta and silver jhumkas, looking away" fill preload sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[50%_20%]" />
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-night via-night/20 via-45% to-night/30 lg:bg-linear-to-r lg:from-night lg:via-night/10 lg:via-35% lg:to-transparent" />
-        </div>
-        <div className="relative z-10 -mt-52 px-4 pb-16 md:px-11 lg:mt-0 lg:flex lg:flex-col lg:justify-center lg:pt-24 lg:pb-12">
-          <h1 className="display text-[21vw] leading-[0.88] lg:w-max lg:text-[13.5vw]">{about.title[0]}<br /><span className="italic text-glow lg:ml-[0.55em]">{about.title[1]}</span></h1>
-          <p className="mt-7 max-w-md text-xl leading-relaxed lg:mt-10">{about.lead}</p>
-        </div>
-      </header>
+      <Mirror />
 
-      <section aria-labelledby="same" className="wrap grid items-center gap-10 py-20 md:py-32 lg:grid-cols-2 lg:gap-24">
-        <div className="lg:order-2">
-          <Title id="same" text={about.same.title} className="lg:text-7xl" />
-          <p className={`mt-6 ${text}`}>{about.same.body}</p>
-          {worn ? <Link href={`/product/${worn.slug}`} className="link mt-4 inline-flex min-h-11 items-center">{about.same.link}</Link> : null}
-        </div>
-        <LastPiece />
-      </section>
-
-      <section aria-label="Our story" className="bg-night text-paper">
-        <div className="wrap lg:grid lg:grid-cols-[2fr_3fr] lg:gap-20">
-          <div className="hidden lg:block"><div className="sticky top-0 grid h-svh place-items-center"><div className="arch-still relative aspect-4/5 w-full max-w-md overflow-hidden ring-1 ring-gold ring-offset-12 ring-offset-night"><Image src="/photos/street-band-2.webp" alt="A hand wearing a wide silver-tone ring and a watch, zipping up a jacket" fill sizes="40vw" className="object-cover" /></div></div></div>
-          <ol className="py-20 md:py-28 lg:py-[22svh]">
-            {about.story.map(([h, b], i) => (
-              <li key={h} className={`lit ${i ? "mt-20 md:mt-28 lg:mt-[30svh]" : ""}`}>
-                <h2 className={`display text-5xl md:text-7xl xl:text-8xl ${i === about.story.length - 1 ? "italic text-glow" : ""}`}>{h}</h2>
-                <p className={`mt-5 ${text}`}>{b}</p>
-              </li>
-            ))}
-          </ol>
+      <section aria-label="Our story" className="tale bg-paper">
+        <div className="wrap flex min-h-svh flex-col justify-center py-8 md:py-10">
+          <p className="display text-[min(11.6vw,5.4svh)] leading-[1.14] tracking-[-0.025em] text-pretty md:text-[min(6.7vw,10.6svh)]">
+            {bits.map((b, i) => {
+              const at = { "--i": i / bits.length } as React.CSSProperties;
+              return b.startsWith("/") ? <span key={i}><span aria-hidden="true" style={at} className="tale-pic relative inline-block h-[0.82em] w-[1.9em] overflow-hidden rounded-full align-[-0.1em]"><Image src={b} alt="" fill sizes="(min-width: 768px) 20vw, 40vw" className={`object-cover ${i < 5 ? "object-[50%_62%]" : i > 23 ? "object-[50%_46%]" : "object-[50%_64%]"}`} /></span> </span>
+                : <span key={i}><span style={at} className="tale-word">{b}</span> </span>;
+            })}
+          </p>
+          <p style={{ "--i": 1.04 } as React.CSSProperties} className="tale-word mt-6 max-w-[44ch] text-lg leading-relaxed font-medium text-bronze md:mt-10 md:ml-auto md:text-2xl md:leading-relaxed">{about.point}</p>
         </div>
       </section>
 
-      {/* The strand is the word, drawn: it hangs from the top with the name inside it. */}
-      <section aria-labelledby="word" className="relative grid aspect-[3/4] max-h-svh min-h-[36rem] w-full place-items-center overflow-hidden bg-night pb-[34%] text-center text-paper md:aspect-video md:min-h-[32rem] md:pb-[10%]">
+      {/* The peaks of the logo, drawn along a ridge as you arrive. */}
+      <section aria-labelledby="word" className="relative flex min-h-[115svh] flex-col justify-end overflow-hidden bg-night text-paper">
         <picture>
-          <source media="(min-width: 768px)" srcSet="/pearls.webp" />
-          {/* Plain img: already sized and compressed, with a different drawing for phones. */}
-          <img src="/pearls-phone.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-bottom" />
+          <source media="(max-width: 767px)" srcSet="/peaks-phone.webp" />
+          <img src="/peaks.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
         </picture>
-        <div className="relative px-4">
-          <p lang="khw" className="display text-[17vw] italic text-glow md:text-[10vw]">Shawae</p>
-          <h2 id="word" className="mx-auto mt-4 max-w-48 text-xl font-semibold text-balance md:max-w-none md:text-2xl">{about.word.title}</h2>
+        <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-night via-night/65 via-35% to-transparent to-75%" />
+        <svg viewBox="0 0 1000 420" aria-hidden="true" className="absolute top-[20%] left-1/2 w-[104vw] -translate-x-1/2 overflow-visible md:top-[9%] md:w-[84vw]">
+          <path className="ridge" pathLength={1} strokeDasharray={1} d="M0 420L210 40L378 335L500 185L622 335L790 40L1000 420" fill="none" stroke="var(--color-glow)" strokeWidth="5" strokeLinejoin="miter" />
+          {[210, 790].map((x) => <path key={x} className="ridge-stone" d={`M${x} 192L${x + 52} 244L${x} 296L${x - 52} 244Z`} fill="var(--color-gold)" />)}
+        </svg>
+        <div className="wrap relative pt-[52svh] pb-14 md:pb-20">
+          <p lang="khw" className="display text-[24vw] leading-[0.9] italic text-glow md:text-[15vw]">Shawae</p>
+          <div className="mt-6 grid gap-5 md:mt-8 lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-20">
+            <h2 id="word" className="display text-3xl md:text-5xl">{about.word.title}</h2>
+            <p className="max-w-[54ch] text-lg leading-relaxed md:text-xl md:leading-relaxed">{about.word.body}</p>
+          </div>
         </div>
       </section>
-      <section aria-label="Where the name comes from" className="foil">
-        <div className="wrap grid gap-10 py-14 md:py-20 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-20">
-          <p className="display max-w-[24ch] text-3xl leading-[1.15] tracking-[-0.02em] md:text-5xl md:leading-[1.12]">{about.word.body}</p>
-          <div className="flex items-center gap-5 lg:border-l-2 lg:border-ink/40 lg:pl-14">
-            <Flag className="w-24 shrink-0 rounded md:w-32" />
-            <div><h2 className="text-xl font-semibold md:text-2xl">{about.made.title}</h2><p className="mt-1 max-w-[26ch] text-lg">{about.made.body}</p></div>
-          </div>
+      <section aria-labelledby="made" className="foil">
+        <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-4 py-8 md:py-10">
+          <Flag className="w-20 rounded md:w-28" />
+          <h2 id="made" className="display text-3xl md:text-5xl">{about.made.title}</h2>
+          <p className="text-lg md:ml-auto md:text-xl">{about.made.body}</p>
         </div>
       </section>
 
-      <section aria-labelledby="gift" className="wrap py-20 md:py-32">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-24">
-          <div className="arch-still relative aspect-4/5 w-full overflow-hidden lg:max-w-lg"><Image src="/photos/about-hands.webp" alt="Two people holding hands over clear water, one wearing a ring" fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" /></div>
-          <div>
-            <Title id="gift" text={about.gift.title} className="lg:text-7xl" />
-            <p className={`mt-6 ${text}`}>{about.gift.body}</p>
-            <p className="mt-8 flex flex-wrap gap-3"><Link href="/shop?mood=gift" className="btn foil">Find a gift</Link><Link href="/couples" className="btn border-2 border-gold hover:bg-gold/15">See couples sets</Link></p>
-          </div>
-        </div>
-        {picks.length ? <><h2 className="display mt-20 text-3xl md:mt-28 md:text-5xl">Ready to give</h2><div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-6 lg:grid-cols-4">{picks.map((p) => <ProductCard key={p.id} item={p} />)}</div></> : null}
-      </section>
+      {picks.length ? (
+        <section aria-labelledby="gift" className="wrap py-20 md:py-32">
+          <Title id="gift" text={about.gift.title} className="lg:text-7xl" />
+          <p className="mt-5 mb-10 text-lg leading-relaxed md:mb-14 md:text-xl">{about.gift.body}</p>
+          <ForWhom picks={picks} />
+          <p className="mt-12 flex flex-wrap gap-3 md:mt-16"><Link href="/shop?mood=gift" className="btn foil">See every gift</Link><Link href="/couples" className="btn border-2 border-gold hover:bg-gold/15">See couples sets</Link></p>
+        </section>
+      ) : null}
     </article>
   );
 }

@@ -29,8 +29,7 @@ const rows = [
   ["rose-pair-1", "rose-gold-wedding-ring", 0.5, 0.29, 1.8], ["rose-pair-2", "rose-gold-wedding-ring", 0.5, 0.4, 1],
   // Full-frame pictures for the home and About pages: [name, original, x, y, zoom, tone, width, height]
   ["wide-gold", "necklace-laying-on-a-monstera-leaf", 0.6, 0.5, 1, "", 1600, 1500], ["wide-dark", "mens-anchor-bracelet", 0.42, 0.5, 1, "", 1600, 1100], ["wide-stone", "purple-gemstone-necklace", 0.3, 0.5, 1.12, m, 1600, 1100],
-  ["about-hero", "woman-looks-to-the-right-with-her-hand-on-her-chin", 0.5, 0.35, 1, "", 1600, 2000], ["about-hands", "hands-holding-each-other-above-blue-clear-water", 0.5, 0.6, 1, "", 1200, 1500],
-  ["about-with", "womens-gold-necklace", 0.5, 0.5, 1, "", 1467, 1467], ["about-without", "bare", 0.5, 0.5, 1, "", 1467, 1467],
+  ["about-with", "womens-gold-necklace", 0.5, 0.5, 1, "", 1467, 1467],
 ];
 const crop = async (file, x, y, zoom, tone, w, h) => {
   const src = path.join(from, `${file}.jpg`), { width, height } = await sharp(src).metadata(), s = Math.min(width / w, height / h) / zoom;

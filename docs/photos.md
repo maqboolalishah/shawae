@@ -5,7 +5,7 @@ Licence (https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reser
 
 They show other makers' jewellery. They stand in for the range until our own photos are added in /admin. Don't sell a piece from one of these photos.
 
-`about-without.webp` is `womens-gold-necklace` with only the jewellery painted out (`design/womens-gold-necklace-bare.jpg`, passed to the script below as `bare.jpg`).
+`mirror-*.webp` are made by `design/mirror-photos.py`: the wall is turned violet and carried on to the left, the earring's lettering is a plain dot pattern, and the dark pair has the earrings painted out. The person is not altered.
 To cut them again: `node design/cut-photos.cjs <folder of originals>`.
 
 | Original on Burst | Title | Used as |
@@ -62,6 +62,5 @@ To cut them again: `node design/cut-photos.cjs <folder of originals>`.
 | `wedding-rings-with-wedding-vows` | Wedding Rings With Wedding Vows | vow-pair-2 |
 | `wedding-vows-and-wedding-rings` | Wedding Vows And Wedding Rings | vow-pair-1 |
 | `rose-gold-wedding-ring` | Rose Gold Wedding Ring | rose-pair-1, rose-pair-2 |
-| `woman-looks-to-the-right-with-her-hand-on-her-chin` | Woman Looks To The Right With Her Hand On Her Chin | about-hero |
+| `woman-looks-to-the-right-with-her-hand-on-her-chin` | Woman Looks To The Right With Her Hand On Her Chin | mirror-bright, mirror-dark |
 | `necklace-laying-on-a-monstera-leaf` | Necklace Laying On A Monstera Leaf | wide-gold |
-| `hands-holding-each-other-above-blue-clear-water` | Hands Holding Each Other Above Blue Clear Water | about-hands |

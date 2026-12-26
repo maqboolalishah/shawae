@@ -58,20 +58,31 @@
 }
 @keyframes settle { from { transform: translateY(3.5rem); } }
 
-/* About: the photo that gets its jewellery. The boundary is one number, so it can glide or follow a finger. */
-@property --bare { syntax: "<percentage>"; inherits: true; initial-value: 100%; }
 .arch-still { border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem; }
-.reveal { transition: --bare 1.4s var(--ease-out); }
-.reveal[data-held] { transition: none; }
-.reveal-bare { clip-path: inset(0 calc(100% - var(--bare)) 0 0); }
-.reveal-line { left: var(--bare); }
-/* About: each line of the story lights up as it reaches the middle of the screen. */
-@media (prefers-reduced-motion: no-preference) {
+
+/* About, the mirror: --x and --y are its middle, --r its size. The script moves them; these are where it rests. */
+.mirror { --x: 64%; --y: 44%; --r: min(24vw, 34svh); }
+@media (max-width: 767px) { .mirror { --x: 44%; --y: 34%; --r: 36vw; } }
+.mirror-glass { clip-path: circle(var(--r) at var(--x) var(--y)); }
+.mirror-rim { left: var(--x); top: var(--y); width: calc(var(--r) * 2); height: calc(var(--r) * 2); translate: -50% -50%; }
+.mirror-rim::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; padding: 8px; background: conic-gradient(from 210deg, #7d550e, #f3d58c 12%, #c58e2c 26%, #8d6114 41%, #e2b65c 55%, #fff0c4 61%, #c58e2c 72%, #7d550e 88%, #7d550e); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.mirror-rim::after { content: ""; position: absolute; inset: -16px; border-radius: 50%; border: 1px solid rgb(226 182 92 / 0.55); }
+
+/* About, the story: the section stays put while its words light up one by one, run by the browser. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
   @supports (animation-timeline: view()) {
-    .lit { animation: lit linear both; animation-timeline: view(); animation-range: cover 18% cover 48%; }
+    .tale { height: 320svh; view-timeline: --tale; }
+    .tale > div { position: sticky; top: 0; }
+    .tale-word { animation: lit linear both; animation-timeline: --tale; animation-range: contain calc(var(--i) * 76%) contain calc(var(--i) * 76% + 6%); }
+    .tale-pic { animation: open linear both; animation-timeline: --tale; animation-range: contain calc(var(--i) * 76%) contain calc(var(--i) * 76% + 12%); }
+    .ridge { animation: draw linear both; animation-timeline: view(); animation-range: entry 70% cover 52%; }
+    .ridge-stone { animation: set linear both; animation-timeline: view(); animation-range: cover 44% cover 56%; transform-box: fill-box; transform-origin: center; }
   }
 }
-@keyframes lit { from { opacity: 0.22; } }
+@keyframes lit { from { opacity: 0.16; } }
+@keyframes open { from { clip-path: inset(0 50% round 99px); } to { clip-path: inset(0 0% round 99px); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes set { from { opacity: 0; transform: translateY(-60%) scale(0.4); } }
 
 /* Slide-over panels, built on <dialog> so focus, Esc and screen readers just work. */
 body:has(dialog[open]) { overflow: hidden; }

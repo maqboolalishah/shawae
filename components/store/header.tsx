@@ -15,10 +15,10 @@ export const NAV = [
   { href: "/shop", label: "Shop all" },
 ];
 
-// Clear over the homepage hero, solid everywhere else. Ducks away while you scroll down.
+// Clear over the home and About heroes, solid everywhere else. Ducks away while you scroll down.
 export function Header({ announcement }: { announcement: string }) {
   const { count, wishlist, setPanel } = useShop();
-  const home = usePathname() === "/";
+  const over = ["/", "/about"].includes(usePathname());
   const [{ top, hidden }, set] = useState({ top: true, hidden: false });
   // Something landed in the bag: come back so you can see it.
   const [seen, setSeen] = useState(count);
@@ -35,7 +35,7 @@ export function Header({ announcement }: { announcement: string }) {
     window.addEventListener("scroll", check, { passive: true });
     return () => window.removeEventListener("scroll", check);
   }, []);
-  const clear = home && top;
+  const clear = over && top;
   return (
       <header className={`fixed inset-x-0 top-0 z-40 transition-transform duration-300 ease-out focus-within:translate-y-0 ${hidden ? "-translate-y-full" : ""}`}>
         {announcement ? <p className={`grid overflow-hidden foil px-4 text-center text-[15px] font-medium text-ink transition-[max-height] duration-500 ${top ? "max-h-16" : "max-h-0"}`}><span className="py-2">{announcement}</span></p> : null}
