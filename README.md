@@ -20,7 +20,7 @@ Unisex jewellery store: rings, chains, pendants and couples sets. Next.js 16, Ta
 
 ## Footage
 
-The hero film is "Engagement jewelry" (clip 5218) from [Mixkit](https://mixkit.co/free-stock-video/engagement-jewelry-5218/), listed there under the Stock Video Free License. `design/encode-video.swift` made the small looping versions in `public/video`.
+The hero film is "A Close-Up of Rolling Beads" by Artem Podrez from [Pexels](https://www.pexels.com/video/a-close-up-of-rolling-beads-7235045/), under the [Pexels License](https://www.pexels.com/license/) (free for commercial use; the clip itself may not be resold). `design/pearl-film.swift` coloured it violet and made the looping versions in `public/video`.
 
 ## Before launch
 

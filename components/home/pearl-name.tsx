@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toMorse } from "@/lib/morse";
-import { still } from "@/lib/motion";
 import { Strand } from "@/lib/strand";
 import { Title } from "../ui/title";
 
@@ -20,7 +19,7 @@ export function PearlName() {
   const letters = toMorse(word), empty = !letters.some((l) => l.code);
 
   useEffect(() => {
-    const cv = canvas.current!, el = box.current!, k = cv.getContext("2d")!, strand = new Strand(), calm = still();
+    const cv = canvas.current!, el = box.current!, k = cv.getContext("2d")!, strand = new Strand();
     let id = 0, seen = false, near = false, dead = false, last = 0, w = 0, h = 0, now = FIRST;
     const paint = (t: number) => { if (!sheet.current) return; k.clearRect(0, 0, w, h); strand.draw(k, sheet.current, t); };
     // Frames run only while the thread is moving and on screen.
@@ -31,8 +30,8 @@ export function PearlName() {
       paint(t);
       if (strand.moving && near) id = requestAnimationFrame(loop);
     };
-    const go = () => { if (calm) { strand.settle(); paint(1e12); } else if (!id && near) { last = performance.now(); id = requestAnimationFrame(loop); } };
-    write.current = (v) => { now = v; if (seen) { strand.string(v, performance.now(), calm ? 0 : 70); go(); } };
+    const go = () => { if (!id && near) { last = performance.now(); id = requestAnimationFrame(loop); } };
+    write.current = (v) => { now = v; if (seen) { strand.string(v, performance.now(), 70); go(); } };
     const size = () => {
       if (cv.clientWidth === w && cv.clientHeight === h) return;
       w = cv.clientWidth; h = cv.clientHeight;
@@ -40,12 +39,12 @@ export function PearlName() {
       strand.size(w, h * (w < 700 ? 0.84 : 0.76), w < 500 ? 27 : 42, w * 0.05, h * 0.205); // ends just behind the edge of the arch strand.settle(); paint(1e12); go();
     };
     const ro = new ResizeObserver(size);
-    const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) go(); });
+    const io = new IntersectionObserver((e) => { near = e.at(-1)!.isIntersecting; if (near) go(); });
     // The first name is strung when enough of the strand is in view to watch it happen.
-    const first = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; first.disconnect(); seen = true; write.current(now); }, { threshold: 0.45 });
+    const first = new IntersectionObserver((e) => { if (!e.at(-1)!.isIntersecting) return; first.disconnect(); seen = true; write.current(now); }, { threshold: 0.45 });
     load("/pearl-beads.webp").then((i) => { if (dead) return; sheet.current = i; ro.observe(cv); io.observe(cv); first.observe(cv); }).catch(() => {});
     let at: [number, number] | null = null;
-    const move = (e: PointerEvent) => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (at && !calm) { strand.push(x, y, x - at[0], y - at[1], w < 500 ? 60 : 100); if (strand.moving) go(); } at = [x, y]; };
+    const move = (e: PointerEvent) => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (at) { strand.push(x, y, x - at[0], y - at[1], w < 500 ? 60 : 100); if (strand.moving) go(); } at = [x, y]; };
     const out = () => { at = null; };
     el.addEventListener("pointermove", move, { passive: true }); el.addEventListener("pointerleave", out);
     return () => { dead = true; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); first.disconnect(); el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", out); };

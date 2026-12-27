@@ -12,7 +12,9 @@ The first build (below) was too busy and too pink for a unisex shop. What holds 
 - Colours: charcoal `ink`/`night`, ivory `paper`, lavender `fog`/`mist`/`steel`, plum `accent` for sale notes. Gold is deep and used everywhere it means "touch this" or "price": `foil` (polished gradient, always ink text) on main buttons, the top bar and picked options; `gold` for lines, rings and link underlines; `glow` as gold text on dark; `bronze` as gold text on ivory.
 - Logo: owner's artwork, in `components/wordmark.tsx` (letters take the text colour, stones stay champagne gold), `app/icon.svg`, `app/apple-icon.png`, `app/opengraph-image.png`, `public/favicon.ico`, `public/brand`. Minimum 96 px wide.
 - Motion: panels slide, pictures fade, the hero metal moves and melts on scroll. No other scroll effects, no page transitions.
-- Phones: the hero pauses while scrolling and does not melt, and 3D loads only on touching a name field.
+- Hero film: violet pearls roll in and away (`design/pearl-film.swift`), because Shawae means pearls.
+- The hero runs for everyone, also with "reduce motion", battery saver or data saver on: the owner asked for it after seeing it frozen on a phone. The pause button is what makes that fair, so keep it. "Reduce motion" still turns off the big scroll effects.
+- Phones: the hero does not melt, and 3D loads only on touching a name field.
 
 ---
 

@@ -36,7 +36,7 @@ export function Mirror() {
       t += dt;
       const [rx, ry, rr] = rest(), p = calm ? 0 : smooth(0.06, 0.8, pinned(root.current!));
       if (now - held > 2600) { // nobody is steering: wander between the face, the earring and the words
-        tx = calm ? rx : rx + Math.sin(t * 0.55) * W * (W < 768 ? 0.1 : 0.13); ty = calm ? ry : ry + Math.sin(t * 0.8) * H * 0.09;
+        tx = rx + Math.sin(t * 0.55) * W * (W < 768 ? 0.1 : 0.13); ty = ry + Math.sin(t * 0.8) * H * 0.09;
       }
       const k = 1 - Math.exp(-dt * (now - held > 2600 ? 1.6 : 9));
       x = lerp(x, clamp(tx, 0, W), k); y = lerp(y, clamp(ty, 0, H), k);

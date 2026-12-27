@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Metal } from "@/lib/jewels";
-import { still } from "@/lib/motion";
 
 type Pair<V> = readonly [V, V];
 interface Scene { write(names: Pair<string>): void; melt(metals: Pair<Metal>, turn: boolean): void; push(by: number): void; settle(): void }
@@ -55,7 +54,7 @@ export function CoupleRings({ names, metals, live, wake, preload }: { names: Pai
       const draw = () => { A.turn(at); B.turn(-at); r.render(s, cam); };
       // Frames run only while the rings are actually turning.
       const step = () => { at += (to - at) * 0.11; if (Math.abs(to - at) < 0.0008) { at = to; id = 0; } else id = requestAnimationFrame(step); draw(); };
-      const go = () => { if (still()) { at = to; draw(); } else if (!id) id = requestAnimationFrame(step); };
+      const go = () => { if (!id) id = requestAnimationFrame(step); };
       scene.current = {
         write([x, y]) { A.say(x); B.say(y); draw(); },
         melt([x, y], turn) { A.wear(x); B.wear(y); if (turn) { to = (Math.round(to / THIRD) + 1) * THIRD; go(); } draw(); },
